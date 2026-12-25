@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://brandschutzkonzepte-rn.de/sitemap.xml
