@@ -94,7 +94,23 @@
   if(box)box.hidden=true;if(booted)return;booted=true;
   anfLoad();sb.channel('anfragen').on('postgres_changes',{event:'*',schema:'public',table:'anfragen'},()=>anfLoad()).subscribe();
   readyRes()}
- window.claude={use:async name=>{await READY;return name=='db'?db:name=='user'?user:name=='assets'?assets:name=='downloads'?downloads:null}};
+
+ /* ---- E-Mail über eigene Server-Funktion (/api/mail), gleiche Schnittstelle wie die Gmail-Verbindung in Claude ---- */
+ const MC=new Map(),mErr=c=>Object.assign(new Error(c),{code:c});
+ async function mCall(server,tool,args,opts){
+  if(server!=='Gmail')throw mErr('server_not_connected');
+  const ttl=opts&&opts.cache&&opts.cache.staleTime||0,key=tool+'|'+JSON.stringify(args||{}),hit=MC.get(key);
+  if(ttl&&hit&&Date.now()-hit.at<ttl)return hit.r;
+  const{data}=await sb.auth.getSession(),tok=data&&data.session&&data.session.access_token;if(!tok)throw mErr('needs_reauth');
+  const body=JSON.stringify({tool,args:args||{}});if(body.length>4.2e6)throw mErr('too_large');
+  const r=await fetch('/api/mail',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body});
+  if(!r.ok){let e='';try{e=(await r.json()).error}catch(_){}throw mErr(r.status==401?'needs_reauth':e=='mail_auth'?'mail_auth':'unavailable')}
+  const j=await r.json(),res={payload:j.payload,cache:{storedAt:new Date().toISOString()}};if(tool=='search_threads'||tool=='get_thread')MC.set(key,{at:Date.now(),r:res});return res}
+ const mcp={
+  callTool:mCall,
+  watchTool(server,tool,args,cb,opts){let stop=false,t=null;const run=async()=>{try{const r=await mCall(server,tool,args,opts);if(!stop)cb({type:'data',result:r})}catch(e){if(!stop)cb({type:'error',error:{code:e.code||'unavailable'}})}if(!stop&&server==='Gmail'){const iv=opts&&opts.refetchInterval||60000;t=setTimeout(()=>{MC.delete(tool+'|'+JSON.stringify(args||{}));run()},iv)}};run();return()=>{stop=true;clearTimeout(t)}},
+  invalidate:async(server,tool)=>{for(const k of [...MC.keys()])if(k.startsWith(tool+'|'))MC.delete(k)}};
+ window.claude={use:async name=>{await READY;return name=='db'?db:name=='user'?user:name=='assets'?assets:name=='downloads'?downloads:name=='mcp'?mcp:null}};
  function start(){
   if(!window.supabase||!CFG){return view('cfg')}
   sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
