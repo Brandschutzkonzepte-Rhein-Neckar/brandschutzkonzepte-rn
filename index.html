@@ -1230,7 +1230,7 @@ function submit(e){
  const t=L.join('\n');
  if(submit.busy)return;
  if(!submit.fallback){const btn=$('fm').querySelector('button[type=submit]'),bt=btn.innerHTML;submit.busy=1;btn.disabled=true;btn.textContent='Wird gesendet …';
-  fetch('/api/anfrage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('f-name'),email:v('f-mail'),text:t,web:$('f-web').value})})
+  fetch('/api/anfrage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('f-name'),email:v('f-mail'),firma:v('f-firma'),telefon:v('f-tel'),leistung:[...SEL].map(s=>SV[s]).join(', '),quelle:FROM?'Webseite · Brandschutzfinder':'Webseite',text:t,web:$('f-web').value})})
   .then(r=>{if(!r.ok)throw r;const d=$('dlg');d.innerHTML=`<div class="dh"><h3 id="dlgt">Vielen Dank!</h3><button class="rb" data-x aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="db"><p><b>Ihre Anfrage ist bei uns eingegangen.</b> Wir melden uns in der Regel innerhalb von zwei Werktagen${CONFIG.email?` – Grundrisse oder Unterlagen können Sie gern an <b>${esc(CONFIG.email)}</b> senden`:''}.</p></div>`;d.showModal();d.querySelector('[data-x]').onclick=()=>d.close();$('fm').reset();SEL.clear();$('svc').querySelectorAll('.sc2').forEach(b=>b.setAttribute('aria-pressed','false'));$('dyn').innerHTML='';FROM=null;$('fromf').hidden=true;Object.keys(DV).forEach(k=>delete DV[k])})
   .catch(()=>{submit.busy=0;btn.disabled=false;btn.innerHTML=bt;submit.fallback=1;submit(e)})
   .finally(()=>{submit.busy=0;btn.disabled=false;btn.innerHTML=bt});return}
