@@ -19,7 +19,7 @@ const TOOLS = new Set(['list_events', 'create_event', 'update_event', 'delete_ev
 
 // Leitet an das Apps Script im Konto info@ weiter (Web-App-Adresse in GCAL_URL, Schlüssel in GCAL_SECRET).
 async function bridge(tool, a) {
-  const url = process.env.GCAL_URL, secret = process.env.GCAL_SECRET;
+  const url = String(process.env.GCAL_URL || '').trim(), raw = String(process.env.GCAL_SECRET || '').trim(), secret = (raw.match(/[a-f0-9]{64}/i) || [raw])[0];
   if (!url || !secret || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) throw fail(503, 'config');
   if (tool === 'list_events' && (!okLocal(a.startTime) || !okLocal(a.endTime))) throw fail(400, 'time');
   if (tool !== 'list_events' && tool !== 'create_event' && !/^[A-Za-z0-9_@.-]{1,1024}$/.test(String(a.eventId || ''))) throw fail(400, 'id');
