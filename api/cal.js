@@ -25,14 +25,18 @@ async function bridge(tool, a) {
   if (tool !== 'list_events' && tool !== 'create_event' && !/^[A-Za-z0-9_@.-]{1,1024}$/.test(String(a.eventId || ''))) throw fail(400, 'id');
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ secret, tool, args: a }), redirect: 'follow' });
   const j = await r.json().catch(() => null);
-  if (!j) { console.error('cal bridge', r.status); throw fail(502, 'google'); }
-  if (j.error === 'auth') throw fail(503, 'config');
+  if (!j) { console.error('cal bridge', r.status, r.url.slice(0, 60)); throw fail(502, 'bridge_' + r.status); }
+  if (j.error === 'auth') { console.error('cal: Schlüssel passt nicht'); throw fail(503, 'secret'); }
   if (j.error) { console.error('cal', tool, j.error, j.message); throw fail(502, 'google'); }
   return j.payload;
 }
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && req.query && req.query.check === '1') { // Verbindungstest ohne Termindaten
+    try { const now = new Date(), d = now.toISOString().slice(0, 10); await bridge('list_events', { startTime: d + 'T00:00:00', endTime: d + 'T00:01:00', pageSize: 1 }); return res.status(200).json({ bridge: 'ok' }); }
+    catch (e) { return res.status(200).json({ bridge: e.code || 'fehler' }); }
+  }
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'method' }); }
   if (!(await teamOk(req))) return res.status(401).json({ error: 'auth' });
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { b = null; }
@@ -40,6 +44,7 @@ export default async function handler(req, res) {
   const a = b.args && typeof b.args === 'object' ? b.args : {};
   try {
     if (!TOOLS.has(b.tool)) return res.status(400).json({ error: 'tool' });
+    console.log('cal', b.tool);
     return res.status(200).json({ payload: await bridge(b.tool, a) });
   } catch (e) {
     if (!e.status) console.error('cal', b.tool, e.message);
