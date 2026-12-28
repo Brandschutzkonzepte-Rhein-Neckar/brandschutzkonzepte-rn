@@ -18,7 +18,7 @@ const okLocal = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\
 const TOOLS = new Set(['list_events', 'create_event', 'update_event', 'delete_event']);
 
 // Leitet an das Apps Script im Konto info@ weiter (Web-App-Adresse in GCAL_URL, Schlüssel in GCAL_SECRET).
-async function bridge(tool, a) {
+export async function bridge(tool, a) {
   const url = String(process.env.GCAL_URL || '').trim(), raw = String(process.env.GCAL_SECRET || '').trim(), secret = (raw.match(/[a-f0-9]{64}/i) || [raw])[0];
   if (!url || !secret || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) throw fail(503, 'config');
   if (tool === 'list_events' && (!okLocal(a.startTime) || !okLocal(a.endTime))) throw fail(400, 'time');
