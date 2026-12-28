@@ -28,7 +28,7 @@ async function vapid() {
 }
 
 type Abo = { id: string; endpoint: string; p256dh: string; auth: string; person: string; typen: string[]; dev: string };
-type Msg = { title: string; body: string; v: string; tag?: string; id?: string };
+type Msg = { title: string; body: string; v: string; tag?: string; m?: string };
 async function send(abos: Abo[], msg: Msg) {
   if (!abos.length) return 0;
   const k = await vapid(); let n = 0;
@@ -71,7 +71,7 @@ async function tick() {
     await setCfg({ mail_uid: String(n.mail.bis), mail_valid: n.mail.valid, mail_at: now.toISOString() });
     const M = []; for (const m of n.mail.neu) if (await erst('mail:' + n.mail.valid + ':' + m.id)) M.push(m);
     if (M.length > 3) await send(will('mail'), { title: M.length + ' neue E-Mails', body: M.map((m: any) => m.von).join(', ').slice(0, 180), v: 'mail', tag: 'mail' });
-    else for (const m of M) await send(will('mail'), { title: 'E-Mail von ' + m.von, body: m.betreff, v: 'mail', tag: 'mail' + m.id });
+    else for (const m of M) await send(will('mail'), { title: 'E-Mail von ' + m.von, body: m.betreff, v: 'mail', m: m.t, tag: 'mail' + m.id });
   }
   const T = (n.termine || []) as { id: string; titel: string; ort: string; start: string }[];
   for (const t of T) {
@@ -100,6 +100,13 @@ async function event(ev: string, d: any) {
     const p = (await db('docs?col=eq.team&id=eq.' + encodeURIComponent(d.zu) + '&select=data'))[0], alle = !p || p.data.rolle === 'Admin';
     const A = (await abos('aufgabe')).filter(a => a.dev !== d.dev && (alle || a.person === 'alle' || a.person === d.zu)), auf = d.col === 'aufgaben';
     await send(A, { title: auf ? 'Neue Aufgabe' + (alle ? '' : ' für ' + String(p.data.name).split(' ')[0]) : 'Neuer Lead für dich', body: [String(d.titel || '').slice(0, 140), auf && d.frist ? 'bis ' + de(d.frist) : ''].filter(Boolean).join(' · '), v: auf ? 'auf' : 'vk', tag: d.col + d.id });
+  } else if (ev === 'mark' && d.p !== d.bp) {
+    const T = await db('docs?col=eq.team&select=id,data'), vor = (id: string) => String(T.find((x: any) => x.id === id)?.data.name || '').split(' ')[0];
+    const von = d.bp && d.bp !== 'alle' ? vor(d.bp) : '', an = vor(d.p), body = [d.f, d.s].filter(Boolean).join(': ').slice(0, 180) || 'Zum Öffnen tippen';
+    for (const a of (await abos('aufgabe')).filter(a => a.dev !== d.dev && (a.person === d.p || a.person === 'alle'))) {
+      const wem = a.person === d.p ? 'dir' : an || 'jemandem';
+      await send([a], { title: von ? `${von} hat ${wem} eine E-Mail zugewiesen` : a.person === d.p ? 'Dir wurde eine E-Mail zugewiesen' : `E-Mail für ${an} markiert`, body, v: 'mail', m: d.id, tag: 'mark' + d.id });
+    }
   } else if (ev === 'tick') await tick();
   return { ok: true };
 }

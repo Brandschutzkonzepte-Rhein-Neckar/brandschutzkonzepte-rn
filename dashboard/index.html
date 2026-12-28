@@ -2224,7 +2224,7 @@ const mkTeam=()=>TEAM.filter(m=>!/^admin/i.test(m.name||'')),mkOf=id=>{const x=M
 const mkBtns=id=>{const o=mkOf(id);return`<div class="mkp" role="group" aria-label="Wer kümmert sich?">${mkTeam().map(m=>`<button type="button" data-mk="${E(m.id)}" data-mkt="${E(id)}" aria-pressed="${!!o&&o.id==m.id}" style="--c:${mkCol(m)}"><i></i>${E(mkFirst(m))}</button>`).join('')}${o?`<button type="button" data-mk="" data-mkt="${E(id)}" style="--c:#c9c9c8"><i></i>Markierung entfernen</button>`:''}</div>`};
 const mkClose=f=>{const p=$('mkPop');if(!p)return;const id=p.dataset.t;p.remove();if(f){const b=[...document.querySelectorAll('[data-mko]')].find(x=>x.dataset.mko==id);if(b)b.focus()}};
 function mkOpen(b){const id=b.dataset.mko,was=$('mkPop')&&$('mkPop').dataset.t==id;mkClose();if(was)return;const p=document.createElement('div');p.id='mkPop';p.dataset.t=id;p.innerHTML=mkBtns(id);document.body.appendChild(p);const r=b.getBoundingClientRect(),h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-228,r.right-220))+'px';p.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h):r.bottom)+'px';const f=p.querySelector('button');if(f)f.focus({preventScroll:true})}
-async function mkSet(id,p){const old=MMK[id];if(p)MMK[id]={p,by:ME&&ME.name||'',at:new Date().toISOString()};else delete MMK[id];mkShow();
+async function mkSet(id,p){const old=MMK[id];const t=(ML||[]).find(x=>x.id==id),m0=t&&Array.isArray(t.messages)&&t.messages[0]||{},pb=(pSt()||{}).person||'';if(p)MMK[id]={p,by:ME&&ME.name||'',at:new Date().toISOString(),bp:pb,dev:PDEV,s:String(m0.subject||'').slice(0,140),f:String(m0.sender?mName(m0,m0.sender):'').slice(0,80)};else delete MMK[id];mkShow();
  if(!TDB){toast('Markierung gilt nur in dieser Ansicht.');return}try{if(p)await TDB.doc('mailmark/'+id).set(MMK[id]);else await TDB.doc('mailmark/'+id).delete()}catch(_){if(old)MMK[id]=old;else delete MMK[id];mkShow();toast('Markierung konnte nicht gespeichert werden.')}}
 function mkBar(){const el=$('mMkB');if(el&&MSEL)el.innerHTML=`<span class="lbl">Wer kümmert sich?</span>${mkBtns(MSEL)}`;const w=$('mMkW');if(!w)return;const o=mkOf(MSEL);w.hidden=!o||!!(ME&&ME.id==o.id);if(o){w.style.setProperty('--c',mkCol(o));w.textContent=`Achtung: Diese E-Mail ist für ${mkFirst(o)} markiert.`}}
 function mkFilt(){const el=$('mMkF');if(!el)return;if(MKF&&MKF!='-'&&!mkTeam().some(m=>m.id==MKF))MKF='';el.innerHTML=mkTeam().length?[['','Alle E-Mails',''],...mkTeam().map(m=>[m.id,mkFirst(m),mkCol(m)]),['-','Noch offen','#c9c9c8']].map(([k,l,c])=>`<button type="button" data-mkf="${E(k)}" aria-pressed="${MKF==k}" style="--c:${c||'#111111'}">${c?'<i></i>':''}${E(l)}</button>`).join(''):''}
@@ -2495,7 +2495,7 @@ async function gcCreate(inp,aid,tid,ng){if(!GC)return;try{const r=await GC.callT
  if(!GC){gcSet('Google Kalender in dieser Ansicht nicht verfügbar.','err');return}gcSet('Google Kalender verbunden','ok');sbAnfInit();if(view=='cal'||view=='mail'||view=='start')render()})();
 
 /* ---- Push-Benachrichtigungen ---- */
-const PTY=[['anfrage','Neue Anfragen','Kontaktformular auf der Webseite'],['mail','Neue E-Mails','Postfach info@, ohne Newsletter'],['aufgabe','Aufgaben und Leads','wenn dir jemand etwas zuweist'],['termin','Termine','etwa eine Stunde vorher'],['morgen','Morgenübersicht','Montag bis Freitag um 8 Uhr']];
+const PTY=[['anfrage','Neue Anfragen','Kontaktformular auf der Webseite'],['mail','Neue E-Mails','Postfach info@, ohne Newsletter'],['aufgabe','Aufgaben, Leads und E-Mails','wenn dir jemand etwas zuweist'],['termin','Termine','etwa eine Stunde vorher'],['morgen','Morgenübersicht','Montag bis Freitag um 8 Uhr']];
 const PIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),PAPP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const POK='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const pSt=()=>{try{return JSON.parse(localStorage.getItem('bkrn_push')||'null')}catch(_){return null}},pSet=o=>{try{o?localStorage.setItem('bkrn_push',JSON.stringify(o)):localStorage.removeItem('bkrn_push')}catch(_){}};
@@ -2517,11 +2517,13 @@ async function pushDlg(){const o=pSt()||{person:'',typen:PTY.map(x=>x[0])},an=!!
   try{if(await Notification.requestPermission()!='granted')throw Object.assign(new Error(),{name:'NotAllowedError'});const s=await pOn(n);pBar();if(!an)await SBPUSH('test',{endpoint:s.endpoint});close();toast(an?'Gespeichert':'Eingeschaltet, eine Testnachricht ist unterwegs')}catch(x){console.error(x);err(x);b.disabled=false}};
  if(an){$('pTest').onclick=async()=>{msg.textContent='Wird gesendet …';try{const s=await pSub(),r=await SBPUSH('test',{endpoint:s.endpoint});msg.textContent=r.n?'Testnachricht ist unterwegs.':'Die Nachricht kam nicht durch. Schalte einmal aus und wieder ein.'}catch(x){err(x)}};
   $('pAus').onclick=async()=>{try{await pOff();pBar();close();toast('Benachrichtigungen ausgeschaltet')}catch(x){err(x)}}}}
-if(POK)navigator.serviceWorker.addEventListener('message',e=>{const v=e.data&&e.data.pushGo;if(v&&$('v-'+v)){close();go(v)}});
+if(POK)navigator.serviceWorker.addEventListener('message',e=>{const v=e.data&&e.data.pushGo;if(v&&$('v-'+v)){close();go(v);pMail(v,e.data.m)}});
+/* E-Mail aus der Benachrichtigung direkt öffnen, sobald das Postfach verbunden ist */
+const pMail=(v,m)=>{if(v!='mail'||!/^\d{1,25}$/.test(m||''))return;let n=0;const t=setInterval(()=>{if(view!='mail'||++n>60)return clearInterval(t);if(GC){clearInterval(t);mOpen(m)}},250)};
 const pClr=()=>{if(document.visibilityState!='visible'||!POK||!pSt())return;try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(_){}navigator.serviceWorker.getRegistration('/dashboard').then(r=>r&&r.getNotifications().then(L=>L.forEach(n=>n.close()))).catch(()=>{})};
 document.addEventListener('visibilitychange',pClr);pClr();
 /* Anmeldung beim Gerät auffrischen, falls das System sie verworfen hat */
-(async()=>{const v=new URLSearchParams(location.search).get('v');if(v&&/^[a-z]{2,6}$/.test(v)&&$('v-'+v)){history.replaceState(null,'',location.pathname);go(v)}
+(async()=>{const v=new URLSearchParams(location.search).get('v');if(v&&/^[a-z]{2,6}$/.test(v)&&$('v-'+v)){const m=new URLSearchParams(location.search).get('m');history.replaceState(null,'',location.pathname);setTimeout(()=>{go(v);pMail(v,m)},0)}
  pBar();const o=pSt();if(o&&POK&&Notification.permission=='granted'&&window.SBPUSH)try{await pOn(o)}catch(e){console.warn('push',e&&e.message)}})();
 $('stPOn').onclick=()=>pushDlg();$('stPNo').onclick=()=>{try{localStorage.setItem('bkrn_pushno','1')}catch(_){}pBar()};
 }
