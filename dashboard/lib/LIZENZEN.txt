@@ -1,0 +1,2 @@
+tesseract.js 5.1.1, tesseract.js-core 5.1.1 (Apache-2.0), Sprachdaten deu (tessdata, Apache-2.0)
+pdf.js 3.11.174, Mozilla (Apache-2.0)
