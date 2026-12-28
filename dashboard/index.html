@@ -23,7 +23,7 @@
  /* ---- Login-Oberfläche ---- */
  const css=`#sbl{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#E5E5E5;font-family:Outfit,system-ui,sans-serif;padding:20px}
 #sbl[hidden]{display:none}#sbl .bx{width:min(400px,100%);background:#EDEDEC;border-radius:28px;padding:32px 28px;box-shadow:0 30px 60px -30px #0004;display:grid;gap:14px}
-#sbl img{width:56px;height:auto;margin:0 auto 4px}#sbl h1{margin:0;font-weight:300;font-size:30px;text-align:center;line-height:1.1}h1 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:inherit;font-size:1.1em}#sbl p{margin:0;color:#6b6b6b;font-size:14px;text-align:center}
+#sbl img{width:56px;height:auto;margin:0 auto 4px}#sbl h1{margin:0;font-weight:300;font-size:30px;text-align:center;line-height:1.1}h1 em,h2 em{font-style:normal}#sbl p{margin:0;color:#6b6b6b;font-size:14px;text-align:center}
 #sbl label{display:grid;gap:6px;font-size:13.5px;color:#444}#sbl input{font:inherit;font-size:16px;min-height:46px;border-radius:14px;border:1px solid #0000001a;background:#fff;padding:0 14px}
 #sbl input:focus-visible{outline:2px solid #FF7F36;outline-offset:1px}#sbl button{font:inherit;font-size:15px;min-height:46px;border-radius:30px;border:0;cursor:pointer}
 #sbl .k{background:#000;color:#fff}#sbl .k:disabled{opacity:.5}#sbl .ln{background:none;color:#000;text-decoration:underline;min-height:32px;font-size:14px}
@@ -57,11 +57,12 @@
 
  /* ---- Datenbank im Stil der Claude-Version ---- */
  const snap=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
+ const LD=new Set();window.SBRELOAD=()=>Promise.all([...LD].map(f=>f()));
  const db={
   collection:col=>({onSnapshot:(fn,err)=>{let stop=false,tm=null;
    const load=async()=>{const{data,error}=await sb.from('docs').select('id,data').eq('col',col);if(stop)return;if(error){err&&err(error);return}fn(snap(data||[]))};
-   load();const ch=sb.channel('docs-'+col+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+col},()=>{clearTimeout(tm);tm=setTimeout(load,120)}).subscribe();
-   return()=>{stop=true;sb.removeChannel(ch)}}}),
+   LD.add(load);load();const ch=sb.channel('docs-'+col+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+col},()=>{clearTimeout(tm);tm=setTimeout(load,120)}).subscribe();
+   return()=>{stop=true;LD.delete(load);sb.removeChannel(ch)}}}),
   doc:path=>{const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
    set:async body=>{const{error}=await sb.from('docs').upsert({col,id,data:body,updated_at:new Date().toISOString()});if(error)throw error},
    delete:async()=>{const{error}=await sb.from('docs').delete().eq('col',col).eq('id',id);if(error)throw error}}}};
@@ -104,20 +105,20 @@
   readyRes()}
 
  /* ---- E-Mail über eigene Server-Funktion (/api/mail), gleiche Schnittstelle wie die Gmail-Verbindung in Claude ---- */
- const EPS=new Set(['Gmail','Google Calendar']),MC=new Map(),mErr=c=>Object.assign(new Error(c),{code:c});
+ const EPS=new Set(['Gmail','Google Calendar']),MC=new Map(),WT=new Set(),GEN={},mErr=c=>Object.assign(new Error(c),{code:c});
  async function mCall(server,tool,args,opts){
   const EP={'Gmail':'/api/mail','Google Calendar':'/api/cal'}[server];if(!EP)throw mErr('server_not_connected');
   const ttl=opts&&opts.cache&&opts.cache.staleTime||0,key=server+'|'+tool+'|'+JSON.stringify(args||{}),hit=MC.get(key);
   if(ttl&&hit&&Date.now()-hit.at<ttl)return hit.r;
   const{data}=await sb.auth.getSession(),tok=data&&data.session&&data.session.access_token;if(!tok)throw mErr('needs_reauth');
   const body=JSON.stringify({tool,args:args||{}});if(body.length>4.2e6)throw mErr('too_large');
-  const r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body});
+  const gk=server+'|'+tool,g0=GEN[gk]||0;const r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body});
   if(!r.ok){let e='';try{e=(await r.json()).error}catch(_){}throw mErr(r.status==401?'needs_reauth':e=='config'?'server_not_connected':e=='mail_auth'||e=='google_auth'?'needs_reauth':'unavailable')}
-  const j=await r.json(),res={payload:j.payload,cache:{storedAt:new Date().toISOString()}};if(['search_threads','get_thread','list_events'].includes(tool))MC.set(key,{at:Date.now(),r:res});return res}
+  const j=await r.json(),res={payload:j.payload,cache:{storedAt:new Date().toISOString()}};if(['search_threads','get_thread','list_events'].includes(tool)&&(GEN[gk]||0)==g0)MC.set(key,{at:Date.now(),r:res});return res}
  const mcp={
   callTool:mCall,
-  watchTool(server,tool,args,cb,opts){let stop=false,t=null;const run=async()=>{try{const r=await mCall(server,tool,args,opts);if(!stop)cb({type:'data',result:r})}catch(e){if(!stop)cb({type:'error',error:{code:e.code||'unavailable'}})}if(!stop&&EPS.has(server)){const iv=opts&&opts.refetchInterval||60000;t=setTimeout(()=>{MC.delete(server+'|'+tool+'|'+JSON.stringify(args||{}));run()},iv)}};run();return()=>{stop=true;clearTimeout(t)}},
-  invalidate:async(server,tool)=>{for(const k of [...MC.keys()])if(k.startsWith(server+'|'+tool+'|'))MC.delete(k)}};
+  watchTool(server,tool,args,cb,opts){let stop=false,t=null,sq=0;const run=async()=>{clearTimeout(t);const n=++sq;try{const r=await mCall(server,tool,args,opts);if(!stop&&n==sq)cb({type:'data',result:r})}catch(e){if(!stop&&n==sq)cb({type:'error',error:{code:e.code||'unavailable'}})}if(!stop&&n==sq&&EPS.has(server)){const iv=opts&&opts.refetchInterval||60000;t=setTimeout(()=>{MC.delete(server+'|'+tool+'|'+JSON.stringify(args||{}));run()},iv)}};const w={k:server+'|'+tool,run};WT.add(w);run();return()=>{stop=true;clearTimeout(t);WT.delete(w)}},
+  invalidate:async(server,tool)=>{const gk=server+'|'+tool;GEN[gk]=(GEN[gk]||0)+1;for(const k of [...MC.keys()])if(k.startsWith(gk+'|'))MC.delete(k);await Promise.all([...WT].filter(w=>w.k==gk).map(w=>w.run()))}};
  window.claude={use:async name=>{await READY;return name=='db'?db:name=='user'?user:name=='assets'?assets:name=='downloads'?downloads:name=='mcp'?mcp:null}};
  function start(){
   if(!window.supabase||!CFG){return view('cfg')}
@@ -326,8 +327,7 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-ca
 .ndw{position:relative;display:flex;align-items:stretch;min-height:100%}.ndw .nd{display:flex;opacity:.35;pointer-events:none;filter:grayscale(1)}.ndh{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #0000001a;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 10px 24px -14px #0004;font-size:13.5px;color:#111}
 .pdfp{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:56vh;overflow:auto;padding:2px}.pdfp button{border:1px solid #0000001a;background:#fff;border-radius:14px;padding:8px;cursor:pointer;display:grid;gap:6px;justify-items:center;font:inherit;font-size:13px;color:#111}.pdfp button:hover{border-color:#000;box-shadow:0 8px 20px -12px #0005}.pdfp canvas{max-width:100%;height:auto;background:#f4f4f4;border-radius:6px}
 dialog.wide{width:min(1040px,96vw);max-width:96vw}.pclw{display:grid;place-items:center;background:#e9e9e8;border-radius:14px;padding:10px;min-height:200px;max-height:62vh;overflow:auto}.pcls{display:flex;gap:8px;align-items:center;font-size:13px;color:#333}.pcls input{width:120px;min-height:0}.pclz{display:flex;gap:6px;align-items:center;font-size:13px}.pclz .rb{width:34px;height:34px;font-size:18px}.pclz span{min-width:52px;text-align:center}.pclchk{display:flex;gap:8px;align-items:center;font-size:13.5px}.pclchk input{width:18px;height:18px;min-height:0;accent-color:#C8102E}.pclw canvas{touch-action:none;border-radius:4px;box-shadow:0 8px 24px -12px #0004}.pclb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.kpi b,.kp b,.kst b{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}.kpi b{font-size:54px;color:var(--or,#FF7F36)}.kp b{font-size:clamp(48px,4.6vw,70px);color:var(--or,#FF7F36)}.kst b{font-size:36px}.kpi.al b{color:#C8102E}.kp .warn b{color:var(--fire)}
-h1 em,h2 em,.vh h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:inherit;letter-spacing:-.01em;font-size:1.08em;line-height:.9}
+.kpi b{color:var(--or,#FF7F36)}.kp b{color:var(--or,#FF7F36)}.kpi.al b{color:#C8102E}.kp .warn b{color:var(--fire)}
 /* Postfach: E-Mails farbig einem Bearbeiter zuordnen */
 .miw{position:relative}.miw.mkd{background:color-mix(in srgb,var(--c) 11%,transparent);box-shadow:inset 5px 0 0 var(--c)}.miw .mi{padding-right:58px}.miw.mkd .mi.on{background:color-mix(in srgb,var(--c) 20%,#fff);box-shadow:inset 5px 0 0 var(--c)}
 .mkb{all:unset;box-sizing:border-box;position:absolute;right:8px;bottom:6px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:50%}.mkb i{width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:1.5px dashed #0000004d;display:grid;place-items:center;font:500 11px/1 inherit;font-style:normal;color:#fff}.miw.mkd .mkb i{border:0;background:var(--c)}.mkb:hover i{border-color:#000}.mkb:focus-visible,.mkp button:focus-visible,.mkf button:focus-visible{outline:2px solid var(--or);outline-offset:1px}
@@ -335,6 +335,8 @@ h1 em,h2 em,.vh h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:it
 .mkf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.mkbar{padding:12px 22px;border-bottom:1px solid rgba(0,0,0,.06);display:grid;gap:8px}.mkw{padding:10px 14px;border-radius:14px;font-size:13.5px;color:#111;background:color-mix(in srgb,var(--c) 16%,#fff);border-left:5px solid var(--c)}
 #mkPop{position:fixed;z-index:60;background:#fff;border-radius:18px;padding:8px;box-shadow:0 20px 50px -16px #0006,0 0 0 1px #0000000f;width:220px}#mkPop .mkp{display:grid;gap:4px}#mkPop .mkp button{border-color:transparent;min-height:44px;width:100%}#mkPop .mkp button:hover{border-color:var(--line)}#mkPop .mkp button[aria-pressed=true]{border-color:var(--c)}
 @media(pointer:coarse){.mkp button,.mkf button{min-height:44px}}
+#calR{display:inline-flex;align-items:center;gap:8px}#calR svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#calR[aria-busy=true] svg{animation:calrot .8s linear infinite}@keyframes calrot{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#calR[aria-busy=true] svg{animation:none;opacity:.4}}
+em,i{font-style:normal}
 </style></head><body>
 
 <style>
@@ -429,7 +431,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14
 @media(max-width:800px){.kp{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr auto}.row .d{grid-column:1/-1}}
 </style>
 <main class="in vw" id="v-pipe" hidden><div class="vh"><div><span class="lbl">Pipeline</span><h2>Alle Aufträge nach <em>Phase</em></h2></div></div><div class="kp" id="kpi"></div><div id="wanfP"></div><div class="board" id="board"></div></main>
-<main class="in vw" id="v-cal" hidden><div class="vh"><div><span class="lbl">Kalender</span><h2>Eure <em>Termine</em></h2></div><div class="ah"><div class="seg" id="cmode"></div><label id="pastL" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="showPast" style="width:18px;min-height:0;accent-color:#000">Vergangene zeigen</label><button class="btn k" data-cnew>Termin anlegen</button></div></div><p class="gcs" id="gcS" role="status"><i></i><span>Google Kalender wird verbunden …</span></p><div id="calM"></div><div class="rows" id="cal"></div></main>
+<main class="in vw" id="v-cal" hidden><div class="vh"><div><span class="lbl">Kalender</span><h2>Eure <em>Termine</em></h2></div><div class="ah"><div class="seg" id="cmode"></div><label id="pastL" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="showPast" style="width:18px;min-height:0;accent-color:#000">Vergangene zeigen</label><button class="btn" id="calR" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg><span>Aktualisieren</span></button><button class="btn k" data-cnew>Termin anlegen</button></div></div><p class="gcs" id="gcS" role="status"><i></i><span>Google Kalender wird verbunden …</span></p><div id="calM"></div><div class="rows" id="cal"></div></main>
 <main class="in vw" id="v-kun" hidden><div class="vh"><div><span class="lbl">Kunden</span><h2>Kontakte & <em>Kundendaten</em></h2></div><div class="ah"><input id="kq" type="search" placeholder="Firma, Person oder Ort suchen" aria-label="Kunden suchen" style="min-width:240px"><button class="btn k" id="knew">Neuer Kunde</button></div></div>
 <div class="crm"><div class="pn klist" id="klist"></div><div id="kdet"></div></div></main>
 <main class="in vw" id="v-rech" hidden><div class="vh"><div><span class="lbl">Rechnungen & Angebote</span><h2><em>Finanzen</em> im Blick</h2></div><div class="ah"><button class="btn" id="firma">Firmendaten</button><button class="btn" id="nan">Neues Angebot</button><button class="btn k" id="nre">Neue Rechnung</button></div></div>
@@ -2250,7 +2252,8 @@ function teamSync(){ME=TEAM.find(m=>MYID&&m.uid==MYID)||null;sbMe();sbBadges();i
  TDB.collection('team').onSnapshot(sn=>{TEAM=sn.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   if(!sn.docs.length&&!sn.metadata?.fromCache&&!window.__seeded){window.__seeded=true;[['Kaan Yazgan','Geschäftsführer','#FF7F36'],['Burak Turgut','Geschäftsführer','#2f6fde'],['Yunus Emre Yol','Sachverständiger für Brandschutz','#1F7A4D']].forEach(([name,rolle,farbe],i)=>TDB.doc('team/p'+(i+1)).set({name,rolle,farbe,uid:null}).catch(()=>{}))}
   TEAMOK=true;teamSync()},()=>{TEAMOK=true;teamSync()})})();
-function gcRefresh(){try{GC.invalidate(GCN,'list_events').catch(()=>{})}catch(_){}}
+function gcRefresh(){try{return GC.invalidate(GCN,'list_events').catch(()=>{})}catch(_){}}
+$('calR').onclick=async()=>{const b=$('calR'),s=b.querySelector('span');if(b.getAttribute('aria-busy')=='true')return;b.setAttribute('aria-busy','true');s.textContent='Lädt …';try{await Promise.all([window.SBRELOAD?window.SBRELOAD():0,GCK?gcRefresh():gcWatch()])}catch(_){}finally{b.setAttribute('aria-busy','false');s.textContent='Aktualisieren'}};
 
 function gcSet(txt,cls,retry){const el=$('gcS');if(!el)return;el.className='gcs '+(cls||'');el.innerHTML='<i></i><span></span>';el.querySelector('span').textContent=txt;if(retry){const b=document.createElement('button');b.type='button';b.textContent='Erneut versuchen';b.onclick=()=>{GCK='';gcWatch()};el.appendChild(b)}}
 const gcAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+P2(x.getMonth()+1)+'-'+P2(x.getDate())};
