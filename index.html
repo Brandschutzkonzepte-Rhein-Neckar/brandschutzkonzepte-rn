@@ -140,15 +140,6 @@ em.kw,.hero h1 em,.hw h1 em{font-family:'Instrument Serif',Georgia,serif;font-st
 @media(max-width:980px){.tg{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.tg h3,.tg .acts,.tg p.s{grid-column:1/-1}.tg .acts{margin-left:0}}
 @media(max-width:520px){.tg{grid-template-columns:minmax(0,1fr)}.plan .note{position:static;display:inline-block;margin-top:8px}}
 /* Finder */
-/* Preisrechner */
-.rkw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(14px,2vw,24px);align-items:start}
-.rkf{padding:clamp(20px,2.4vw,36px);display:grid;gap:26px}.rkf fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:12px}.rkf legend{padding:0;margin-bottom:12px;font-size:18px;color:var(--ink)}
-.rkf .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.rkf .opt{padding:13px 16px;font-size:15px;line-height:1.3;box-sizing:border-box}.rkf .opt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.rkn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rkn>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--hi)}.rkn label{font-size:15px;flex:1 1 130px}.rkn label small{display:block;color:var(--mut);font-size:13px}
-.rks{display:flex;align-items:center;gap:4px}.rks button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);background:#fff;display:grid;place-items:center;font-size:22px;line-height:1}.rks button:focus-visible{outline:2px solid var(--or);outline-offset:2px}.rks button:hover{box-shadow:inset 0 0 0 1px var(--ink)}.rks input{width:48px;height:44px;border:0;background:none;text-align:center;font:400 20px Outfit,sans-serif;color:var(--ink);-moz-appearance:textfield;appearance:textfield}.rks input::-webkit-inner-spin-button{appearance:none}
-.rkr{position:sticky;top:96px;background:var(--ink);color:#fff;border-radius:28px;padding:clamp(22px,2.4vw,34px);display:grid;gap:16px}.rkr h3{color:#fff;font-size:18px;font-weight:400;font-family:inherit}.rkr .rkp{font-size:clamp(44px,5vw,64px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.rkr .rkb{color:#c9c7c1;font-size:15px}
-.rkl{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid #ffffff26}.rkl li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ffffff1a;font-size:15px;color:#e4e2dc}.rkl li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.rkr .rkh{font-size:13px;color:#b5b3ac;margin:0}
-@media(max-width:900px){.rkw{grid-template-columns:minmax(0,1fr)}.rkr{position:static}}@media(max-width:560px){.rkn{grid-template-columns:1fr}}
 .fd{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(14px,2vw,24px)}
 .fd .side{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:18px}
 .steps{display:grid;gap:2px}
@@ -685,12 +676,12 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header id="hd"><div class="in">
 <a class="logo" href="#top" aria-label="Brandschutzkonzepte Rhein-Neckar – zur Startseite"><img src="logo.png" alt="Brandschutzkonzepte Rhein-Neckar"></a>
-<nav class="nv" aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#experte">Über uns</a><a href="#referenzen">Referenzen</a><a href="#ablauf">Ablauf</a><a href="#branchen">Branchen</a><a href="#rechner">Rechner</a><a href="/ratgeber">Ratgeber</a><a href="#kontakt">Kontakt</a></nav>
+<nav class="nv" aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#experte">Über uns</a><a href="#referenzen">Referenzen</a><a href="#ablauf">Ablauf</a><a href="#branchen">Branchen</a><a href="/rechner">Rechner</a><a href="/ratgeber">Ratgeber</a><a href="#kontakt">Kontakt</a></nav>
 <div class="hcta"><a class="btn k sm" href="#kontakt">Projekt anfragen</a><button class="rb" id="mbtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mnav"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button></div>
 </div></header>
 <div id="mnav" role="dialog" aria-modal="true" aria-label="Menü">
 <div class="top"><a class="logo" href="#top" aria-label="Zur Startseite"><img src="logo.png" alt="Brandschutzkonzepte Rhein-Neckar"></a><button class="rb" id="mclose" aria-label="Menü schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<a class="l" href="#leistungen">Leistungen <span>01</span></a><a class="l" href="#experte">Über uns <span>02</span></a><a class="l" href="#referenzen">Referenzen <span>03</span></a><a class="l" href="#ablauf">Ablauf <span>04</span></a><a class="l" href="#branchen">Branchen <span>05</span></a><a class="l" href="#rechner">Preisrechner <span>06</span></a><a class="l" href="/ratgeber">Ratgeber <span>07</span></a><a class="l" href="#kontakt">Kontakt <span>08</span></a>
+<a class="l" href="#leistungen">Leistungen <span>01</span></a><a class="l" href="#experte">Über uns <span>02</span></a><a class="l" href="#referenzen">Referenzen <span>03</span></a><a class="l" href="#ablauf">Ablauf <span>04</span></a><a class="l" href="#branchen">Branchen <span>05</span></a><a class="l" href="/rechner">Preisrechner <span>06</span></a><a class="l" href="/ratgeber">Ratgeber <span>07</span></a><a class="l" href="#kontakt">Kontakt <span>08</span></a>
 <a class="btn o" href="#kontakt" style="margin-top:24px">Projekt anfragen</a>
 </div>
 
@@ -786,16 +777,10 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 </div>
 </section>
 
-<!-- Preisrechner -->
-<section class="sec in" id="rechner" aria-labelledby="h-p">
-<div class="sh"><div><span class="idx"><b>07</b> Preisrechner</span><h2 id="h-p" class="split">Was kostet Ihr <em class="kw">Fluchtplan</em>?</h2></div><p class="rv">Wenige Angaben genügen, und Sie sehen sofort einen Richtpreis für Ihre Flucht- und Rettungspläne. Ohne Registrierung.</p></div>
-<div class="rkw rv"><form class="pn rkf" id="rkf" onsubmit="return false" aria-label="Angaben für den Preisrechner"></form><div class="rkr" id="rkr"></div></div>
-</section>
-
 <!-- FAQ -->
 <section class="sec in" id="faq" aria-labelledby="h-q">
 <div class="faqw">
- <div style="display:grid;gap:16px;align-content:start"><span class="idx"><b>08</b> FAQ</span><h2 id="h-q" class="split">Häufige <em class="kw">Fragen</em>.</h2><p class="rv" style="color:var(--mut);font-size:17px">Allgemeine Orientierung, Stand Dezember 2026. Sie ersetzt keine Prüfung im Einzelfall. Was für Ihr Gebäude gilt, klären wir gern mit Ihnen.</p><a class="btn sm rv" href="/ratgeber" style="justify-self:start">Mehr dazu im Ratgeber <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
+ <div style="display:grid;gap:16px;align-content:start"><span class="idx"><b>07</b> FAQ</span><h2 id="h-q" class="split">Häufige <em class="kw">Fragen</em>.</h2><p class="rv" style="color:var(--mut);font-size:17px">Allgemeine Orientierung, Stand Dezember 2026. Sie ersetzt keine Prüfung im Einzelfall. Was für Ihr Gebäude gilt, klären wir gern mit Ihnen.</p><a class="btn sm rv" href="/ratgeber" style="justify-self:start">Mehr dazu im Ratgeber <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
  <div id="faql" class="rv">
 <div class="fq fql"><h3><button aria-expanded="false" aria-controls="fa0" id="fb0">Wann ist ein Brandschutzkonzept Pflicht?<span class="pm" aria-hidden="true"></span></button></h3><div class="a" id="fa0" role="region" aria-labelledby="fb0"><div><p>Ein Brandschutzkonzept wird vor allem bei Sonderbauten verlangt, zum Beispiel bei Versammlungsstätten, Pflegeeinrichtungen, größeren Hotels oder Industriebauten, und wenn von baurechtlichen Vorgaben abgewichen werden soll. Maßgeblich sind die Landesbauordnung und die zuständige Bauaufsichtsbehörde. In Rheinland-Pfalz kann die Behörde für Sonderbauten ausdrücklich ein Brandschutzkonzept als Nachweis fordern (§ 50 LBauO).</p><p class="src">Quellen: <a href="https://www.anwalt24.de/gesetze/lbauo/50" target="_blank" rel="noopener">§ 50 LBauO Rheinland-Pfalz</a>, <a href="https://www.tuv.com/germany/de/lp/industrie-service/brandschutz/main-navigation/planung/" target="_blank" rel="noopener">TÜV Rheinland</a></p></div></div></div>
 <div class="fq fql"><h3><button aria-expanded="false" aria-controls="fa1" id="fb1">Was kostet ein Brandschutzkonzept?<span class="pm" aria-hidden="true"></span></button></h3><div class="a" id="fa1" role="region" aria-labelledby="fb1"><div><p>Einen seriösen Pauschalpreis gibt es nicht. Der Aufwand hängt von Größe, Nutzung und Geschosszahl des Gebäudes ab, außerdem von vorhandenen Unterlagen und möglichen Abweichungen vom Baurecht. Für ein unverbindliches Angebot helfen uns Grundrisse (DWG, DXF oder PDF), Angaben zur Nutzung und vorhandene Genehmigungen oder Behördenschreiben. Fehlen Unterlagen, klären wir das Vorgehen gemeinsam.</p><p class="src">Quelle: <a href="https://www.ihk-muenchen.de/de/Wirtschaftsstandort/standortentwicklung/brandschutz/" target="_blank" rel="noopener">IHK München</a></p></div></div></div>
@@ -818,7 +803,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 <div class="cta">
  <span class="dots" aria-hidden="true"></span>
  <div class="l">
-  <span class="idx" style="color:#a5a39d"><b>09</b> Kontakt</span>
+  <span class="idx" style="color:#a5a39d"><b>08</b> Kontakt</span>
   <h2 id="h-k" class="split">Lassen Sie uns <em class="kw">Sicherheit planen</em>.</h2>
   <p>Erzählen Sie uns von Ihrem Vorhaben. Gemeinsam finden wir heraus, welche Brandschutzlösung zu Ihrem Gebäude passt.</p>
   <div class="ci" id="ci"></div>
@@ -845,7 +830,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
  <div class="ft">
   <div class="ab"><a class="logo" href="#top"><img src="logo.png" alt="Logo Brandschutzkonzepte Rhein-Neckar"><span>Brandschutzkonzepte<small>Rhein-Neckar</small></span></a><p>Brandschutz für Gebäude in der Rhein-Neckar-Region, fachlich begleitet von unserem Sachverständigen.</p></div>
   <div><h4>Leistungen</h4><ul id="fl1"></ul></div>
-  <div><h4>Unternehmen</h4><ul><li><a href="#branchen">Branchen</a></li><li><a href="#experte">Über uns</a></li><li><a href="#referenzen">Referenzen</a></li><li><a href="#ablauf">Projektablauf</a></li><li><a href="#finder">Brandschutzfinder</a></li><li><a href="#rechner">Preisrechner</a></li><li><a href="#faq">FAQ</a></li><li><a href="/ratgeber">Ratgeber</a></li></ul></div>
+  <div><h4>Unternehmen</h4><ul><li><a href="#branchen">Branchen</a></li><li><a href="#experte">Über uns</a></li><li><a href="#referenzen">Referenzen</a></li><li><a href="#ablauf">Projektablauf</a></li><li><a href="#finder">Brandschutzfinder</a></li><li><a href="/rechner">Preisrechner</a></li><li><a href="#faq">FAQ</a></li><li><a href="/ratgeber">Ratgeber</a></li></ul></div>
   <div><h4>Kontakt</h4><ul id="fc"></ul></div>
  </div>
  <div class="fb"><span>© <span id="yr"></span> Brandschutzkonzepte Rhein-Neckar</span><nav aria-label="Rechtliches"><a href="/impressum" id="imp">Impressum</a><a href="/datenschutz" id="dsf">Datenschutz</a><button class="rb" id="totop" aria-label="Nach oben"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></nav></div>
@@ -1163,61 +1148,6 @@ function renderResult(){
  $('fres').focus({preventScroll:true});
 }
 
-/* ===== Preisrechner: alle Werte netto in Euro, hier zentral ändern ===== */
-const PREIS={
- erster:179,        // erster Plan, Kunde liefert DWG, DXF oder Vektor-PDF
- weiterer:129,      // jeder weitere Plan im selben Objekt (Vorgabe 119–139)
- update:89,         // Aktualisierung eines bestehenden Plans (Vorgabe 79–99)
- zeichnen:0.40,     // Aufschlag Scan, Foto oder Skizze (Vorgabe 30–50 %)
- sonder:0.75,       // Aufschlag Hotel, Pflege, Versammlungsstätte (Vorgabe ×1,5 bis ×2)
- begehung:149,      // Pauschale, Anfahrt kommt dazu
- express:0.50,      // Aufschlag für 48 Stunden
- mwst:0.19
-};
-const RQ={
- art:['Was brauchen Sie?',[['neu','Neue Pläne'],['upd','Bestehende Pläne aktualisieren']]],
- umf:['Worum geht es?',[['ges','Gesamtes Objekt','Alle Etagen'],['ein','Eine Nutzungseinheit','z. B. eine Praxis oder ein Büro']]],
- nutz:['Wie wird das Gebäude genutzt?',[['std','Büro, Gewerbe, Praxis, Wohnhaus'],['son','Hotel, Pflege oder Versammlungsstätte','Höherer Aufwand']]],
- unt:['Welche Grundrisse haben Sie?',[['cad','DWG, DXF oder PDF aus dem CAD'],['scan','Scan, Foto oder Skizze','Wir zeichnen nach'],['kein','Keine Unterlagen','Aufmaß vor Ort nötig']]],
- ext:['Was kommt dazu?',[['beg','Begehung und Aufmaß vor Ort'],['exp','Express in 48 Stunden','Ab vollständigen Unterlagen'],['druck','Druck, Rahmen und Montage','Preis nach Format']]]
-};
-const RS={art:'neu',umf:'ges',nutz:'std',unt:'cad',ext:[],et:2,we:1};let RECH=null;
-const euro=n=>n.toLocaleString('de-DE',{maximumFractionDigits:0})+' €',euroC=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-function rechne(s){
- const n=s.et*s.we,L=[],upd=s.art==='upd',beg=s.ext.includes('beg')||(!upd&&s.unt==='kein');let sum;
- if(upd){sum=n*PREIS.update;L.push([`${n} ${n===1?'Plan':'Pläne'} aktualisieren`,sum])}
- else{sum=PREIS.erster;L.push(['Erster Plan',PREIS.erster]);if(n>1){const w=(n-1)*PREIS.weiterer;sum+=w;L.push([`${n-1} ${n===2?'weiterer Plan':'weitere Pläne'}`,w])}}
- const auf=(t,f)=>{const a=Math.round(sum*f);sum+=a;L.push([t,a])};
- if(!upd&&s.unt!=='cad')auf(s.unt==='kein'?'Grundrisse neu zeichnen':'Grundrisse nachzeichnen',PREIS.zeichnen);
- if(s.nutz==='son')auf('Hotel, Pflege, Versammlungsstätte',PREIS.sonder);
- if(s.ext.includes('exp'))auf('Express in 48 Stunden',PREIS.express);
- if(beg){sum+=PREIS.begehung;L.push(['Begehung und Aufmaß, zzgl. Anfahrt',PREIS.begehung])}
- return{n,L,netto:sum,brutto:sum*(1+PREIS.mwst),beg};
-}
-function rkText(){const s=RS,l=(k,v)=>RQ[k][1].find(o=>o[0]===v)[1],r=rechne(s);return[`${l('art',s.art)}, ${l('umf',s.umf)}`,`Etagen: ${s.et}, Ausgänge/Treppenhäuser je Etage: ${s.we}, Pläne: ${r.n}`,`Nutzung: ${l('nutz',s.nutz)}`,...(s.art==='neu'?[`Grundrisse: ${l('unt',s.unt)}`]:[]),`Extras: ${s.ext.length?s.ext.map(e=>l('ext',e)).join('; '):'keine'}`,...r.L.map(([t,v])=>`– ${t}: ${euro(v)}`),`Richtpreis: ${euro(r.netto)} netto, ${euroC(r.brutto)} inkl. MwSt.`]}
-function renderRechner(){
- const f=$('rkf'),grp=k=>{const m=k==='ext',[q,o]=RQ[k];return`<fieldset data-rk="${k}"><legend id="rk-${k}">${q}</legend><div class="opts" role="${m?'group':'radiogroup'}" aria-labelledby="rk-${k}">${o.map(([v,t,h])=>`<button type="button" class="opt${m?' m':''}" role="${m?'checkbox':'radio'}" data-v="${v}"><span class="bx"></span><span>${t}${h?`<small>${h}</small>`:''}</span></button>`).join('')}</div></fieldset>`};
- const st=(k,t,h,mx)=>`<div><label for="rk-${k}">${t}<small>${h}</small></label><div class="rks"><button type="button" data-st="${k}" data-d="-1" aria-label="${t}: weniger">−</button><input id="rk-${k}" type="number" inputmode="numeric" min="1" max="${mx}"><button type="button" data-st="${k}" data-d="1" aria-label="${t}: mehr">+</button></div></div>`;
- f.innerHTML=grp('art')+grp('umf')+`<fieldset><legend>Wie groß ist es?</legend><div class="rkn">${st('et','Etagen','mit Keller, falls genutzt',30)}${st('we','Ausgänge je Etage','Treppenhäuser und Notausgänge',8)}</div></fieldset>`+grp('nutz')+grp('unt')+grp('ext');
- const mx={et:30,we:8},set=(k,v)=>{RS[k]=Math.max(1,Math.min(mx[k],Math.round(v)||1));syncRechner()};
- f.addEventListener('click',e=>{const s=e.target.closest('[data-st]');if(s)return set(s.dataset.st,RS[s.dataset.st]+(+s.dataset.d));const b=e.target.closest('.opt');if(!b)return;const k=b.closest('[data-rk]').dataset.rk,v=b.dataset.v;
-  if(k==='ext')RS.ext=RS.ext.includes(v)?RS.ext.filter(x=>x!==v):[...RS.ext,v];else{if(k==='umf'&&RS.umf!==v)RS.et=v==='ein'?1:Math.max(2,RS.et);RS[k]=v}syncRechner()});
- f.addEventListener('keydown',e=>{const b=e.target.closest('[role=radio]');if(!b)return;const d=['ArrowDown','ArrowRight'].includes(e.key)?1:['ArrowUp','ArrowLeft'].includes(e.key)?-1:0;if(!d)return;e.preventDefault();const o=[...b.parentNode.children],n=o[(o.indexOf(b)+d+o.length)%o.length];n.click();n.focus()});
- ['et','we'].forEach(k=>{$('rk-'+k).addEventListener('change',e=>set(k,+e.target.value));$('rk-'+k).addEventListener('focus',e=>e.target.select())});
- $('rkr').innerHTML=`<h3>Ihr Richtpreis</h3><div aria-live="polite" aria-atomic="true"><div class="rkp" id="rkp"></div><div class="rkb" id="rkb"></div></div><ul class="rkl" id="rkl"></ul><p class="rkh" id="rkh"></p><button type="button" class="btn o" id="rkgo">Angebot anfordern ${ARROW}</button><p class="rkh">Unverbindlicher Richtpreis. Den Festpreis nennen wir Ihnen nach Sichtung der Unterlagen.</p>`;
- $('rkgo').onclick=()=>{RECH=rkText();const r=rechne(RS);DV.anzahl=String(r.n);DV.grundrisse=RS.art==='neu'?{cad:'',scan:'',kein:'Nein'}[RS.unt]:'';DV.geschosse=RS.et===1?'1 Geschoss':RS.et<4?'2–3 Geschosse':RS.et<7?'4–6 Geschosse':'7 oder mehr Geschosse';prefill(['frp']);rkBox()};
- syncRechner();
-}
-function rkBox(){let b=$('fromr');if(!b){b=document.createElement('div');b.id='fromr';b.className='fromf';$('fromf').after(b)}b.hidden=!RECH;if(!RECH)return;b.innerHTML=`<span><b>Aus dem Preisrechner übernommen:</b> ${esc(RECH[1])}. ${esc(RECH[RECH.length-1])}</span><button type="button" id="fromrx">Entfernen</button>`;$('fromrx').onclick=()=>{RECH=null;rkBox()}}
-function syncRechner(){
- const f=$('rkf'),r=rechne(RS);f.querySelectorAll('.opt').forEach(b=>{const k=b.closest('[data-rk]').dataset.rk,on=k==='ext'?RS.ext.includes(b.dataset.v)||(b.dataset.v==='beg'&&r.beg):RS[k]===b.dataset.v;b.setAttribute('aria-checked',on);if(k!=='ext')b.tabIndex=on?0:-1;if(b.dataset.v==='beg')b.disabled=RS.art==='neu'&&RS.unt==='kein'});
- f.querySelector('[data-rk=unt]').hidden=RS.art==='upd';$('rk-et').value=RS.et;$('rk-we').value=RS.we;
- $('rkp').textContent=euro(r.netto);$('rkb').textContent=`netto, ${euroC(r.brutto)} inkl. 19 % MwSt.`;
- $('rkl').innerHTML=r.L.map(([t,v])=>`<li><span>${t}</span><span>${euro(v)}</span></li>`).join('')+(RS.ext.includes('druck')?'<li><span>Druck, Rahmen und Montage</span><span>auf Anfrage</span></li>':'');
- $('rkh').textContent=`${r.n} ${r.n===1?'Plan':'Pläne'}: je Etage ein Aushang pro Ausgang oder Treppenhaus.${r.n>20?' Bei dieser Größe erstellen wir Ihnen gern ein individuelles Angebot.':''}`;
-}
-renderRechner();
-
 /* ===== Branchen ===== */
 const BR=[
  {c:'b1',col:'blue',t:'Büro und Verwaltung',ic:'<path d="M10 42V8h20v34M30 18h8v24M6 42h36"/><path d="M16 14h3M21 14h3M16 20h3M21 20h3M16 26h3M21 26h3M18 42v-8h4v8"/>',ch:['Viele Personen, wechselnde Belegung','Lange Flure und offene Bürolandschaften','Umnutzung von Flächen'],ms:['Klare Rettungswege und Beschilderung','Flucht- und Rettungspläne je Geschoss','Brandschutzordnung für den Betrieb'],sv:['frp','gb','bso','fl'],fa:'Büro und Verwaltung'},
@@ -1319,14 +1249,13 @@ function submit(e){
  L.push('','Gewünschte Leistungen:',...[...SEL].map(s=>'– '+SV[s]));
  $('dyn').querySelectorAll('.dyn').forEach(g=>{const d=DYN[g.dataset.g],rows=d.f.map(([l,n])=>DV[n]?`${l}: ${DV[n]}`:'').filter(Boolean);if(rows.length)L.push('',d.t+':',...rows)});
  if(FROM)L.push('','Angaben aus dem Brandschutzfinder:',`Gebäudeart: ${FROM.a.art}`,`Anlass: ${FROM.a.anlass}`,`Größe: ${FROM.a.groesse}`,`Geschosse: ${FROM.a.geschosse}`,`Vorhandene Unterlagen: ${FROM.a.unterlagen.join(', ')}`,`Vorgeschlagen: ${FROM.r.map(x=>SV[x.s]).join(', ')}`);
- if(RECH)L.push('','Angaben aus dem Preisrechner:',...RECH);
  if(v('f-msg'))L.push('','Projektbeschreibung:',v('f-msg'));
  const t=L.join('\n');
  if(submit.busy)return;
  const btn=$('fm').querySelector('button[type=submit]'),bt=btn.innerHTML,vn=v('f-name');submit.busy=1;btn.disabled=true;btn.textContent='Wird gesendet …';$('fmErr').hidden=true;
- const body=JSON.stringify({name:v('f-name'),email:v('f-mail'),firma:v('f-firma'),telefon:v('f-tel'),leistung:[...SEL].map(s=>SV[s]).join(', '),quelle:RECH?'Webseite · Preisrechner':FROM?'Webseite · Brandschutzfinder':'Webseite',text:t,web:$('f-web').value});
+ const body=JSON.stringify({name:v('f-name'),email:v('f-mail'),firma:v('f-firma'),telefon:v('f-tel'),leistung:[...SEL].map(s=>SV[s]).join(', '),quelle:FROM?'Webseite · Brandschutzfinder':'Webseite',text:t,web:$('f-web').value});
  fetch('/api/anfrage',{method:'POST',headers:{'Content-Type':'application/json'},body})
- .then(r=>{if(!r.ok)throw r;danke(vn);$('fm').reset();SEL.clear();$('svc').querySelectorAll('.sc2').forEach(b=>b.setAttribute('aria-pressed','false'));$('dyn').innerHTML='';FROM=null;$('fromf').hidden=true;RECH=null;rkBox();Object.keys(DV).forEach(k=>delete DV[k])})
+ .then(r=>{if(!r.ok)throw r;danke(vn);$('fm').reset();SEL.clear();$('svc').querySelectorAll('.sc2').forEach(b=>b.setAttribute('aria-pressed','false'));$('dyn').innerHTML='';FROM=null;$('fromf').hidden=true;Object.keys(DV).forEach(k=>delete DV[k])})
  .catch(x=>{if(x&&x.status===400){$('e-mail').textContent='Bitte prüfen Sie Ihre E-Mail-Adresse, z. B. name@firma.de.';$('f-mail').setAttribute('aria-invalid','true');$('f-mail').focus();return}
   const el=$('fmErr');el.innerHTML=`<b>Ihre Anfrage konnte gerade nicht gesendet werden.</b> Ihre Angaben sind noch da. Bitte versuchen Sie es noch einmal${CONFIG.email?` oder schreiben Sie uns an <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`:''}.`;el.hidden=false;el.scrollIntoView({block:'nearest'})})
  .finally(()=>{submit.busy=0;btn.disabled=false;btn.innerHTML=bt});
