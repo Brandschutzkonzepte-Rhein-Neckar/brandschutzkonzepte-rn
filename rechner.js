@@ -3,7 +3,7 @@
    ============================================================ */
 const PREISE={
  frp:{erster:179,weiterer:129,update:89},                    // Flucht- und Rettungspläne
- fwp:{uebersicht:169,geschoss:119,sonder:119,text:399,update:89}, // Feuerwehrpläne; text = Textteil und Abstimmung
+ fwp:{uebersicht:199,geschoss:139,sonder:139,text:399,update:89}, // Feuerwehrpläne; text = Textteil und Abstimmung
  lk:{staffel:[[20,33],[50,29],[Infinity,25]],abstimmung:129}, // Laufkarten: bis 20 Stück, bis 50, darüber (je Karte)
  bso:{ab:990,abc:1690},                                      // Brandschutzordnung, Begehung inklusive
  zeichnen:0.40,   // Aufschlag, wenn Grundrisse nachgezeichnet werden
@@ -36,12 +36,13 @@ const LEI={frp:{n:'Flucht- und Rettungsplan',h:'fluchtplan',i:0,sv:'Flucht- und 
 const FR={
  art:['Was brauchen Sie?',[['neu','Neu erstellen'],['upd','Bestehende Pläne aktualisieren']]],
  umf:['Worum geht es?',[['ges','Gesamtes Objekt','Alle Etagen'],['ein','Eine Nutzungseinheit','z. B. eine Praxis im Haus']]],
+ gr:['Wie groß ist die Grundfläche aller Etagen zusammen?',[['bis','Bis 5.000 m²'],['ueb','Über 5.000 m²','Individuelles Angebot']]],
  unt:['Welche Grundrisse haben Sie?',[['cad','DWG, DXF oder PDF aus dem CAD'],['scan','Scan, Foto oder Skizze','Wir zeichnen nach'],['kein','Keine Unterlagen','Aufmaß vor Ort nötig']]],
  teil:['Welche Teile brauchen Sie?',[['ab','Teil A und B','Aushang und Regeln für alle Beschäftigten'],['abc','Teil A, B und C','Zusätzlich für Personen mit Brandschutzaufgaben']]]
 };
 const EX={beg:['Begehung und Aufmaß vor Ort'],exp:['Express in 48 Stunden','Ab vollständigen Unterlagen'],druck:['Druck und Montage','Preis nach Format und Menge']};
 const ZL={et:['Etagen','mit Keller, falls genutzt',30],we:['Ausgänge je Etage','Treppenhäuser und Notausgänge',8],so:['Sonderpläne','z. B. Photovoltaik oder Abwasser',10,0],mg:['Meldergruppen','steht in der Meldergruppenliste',500]};
-const S={l:'frp',geb:'buero',art:'neu',umf:'ges',unt:'cad',teil:'ab',ex:[],et:2,we:1,so:0,mg:12};
+const S={l:'frp',geb:'buero',art:'neu',umf:'ges',unt:'cad',teil:'ab',gr:'bis',ex:[],et:2,we:1,so:0,mg:12};
 const eu=n=>Math.round(n).toLocaleString('de-DE')+' €',euc=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',pl=(n,a,b)=>`${n} ${n===1?a:b}`;
 function rechne(s=S){
  const P=PREISE,L=[],g=GEB[s.geb],f=g[1+LEI[s.l].i],upd=s.art==='upd'&&['frp','fwp'].includes(s.l),plan=s.l!=='bso',beg=plan&&(s.ex.includes('beg')||!upd&&s.unt==='kein');let sum=0,fix=0,hint='';
@@ -56,16 +57,16 @@ function rechne(s=S){
  if(fix)add(s.l==='fwp'?'Textteil und Abstimmung':'Abstimmung mit der Feuerwehr',fix);
  if(s.ex.includes('exp'))auf('Express in 48 Stunden',P.express);
  if(beg)add('Begehung und Aufmaß, zzgl. Anfahrt',P.begehung);
- return{L,netto:sum,brutto:sum*(1+P.mwst),beg,upd,plan,hint,gross:sum>5000};
+ return{ind:s.l==='fwp'&&s.gr==='ueb',L,netto:sum,brutto:sum*(1+P.mwst),beg,upd,plan,hint,gross:sum>5000};
 }
 function fuerMail(){const s=S,r=rechne(),n=(k,v)=>FR[k][1].find(o=>o[0]===v)[1],L=[`Leistung: ${LEI[s.l].n}`,`Gebäudeart: ${GEB[s.geb][0]}`];
- if(['frp','fwp'].includes(s.l))L.push(`Art: ${n('art',s.art)}`);if(s.l==='frp')L.push(`Umfang: ${n('umf',s.umf)}`,`Etagen: ${s.et}, Ausgänge je Etage: ${s.we}`);if(s.l==='fwp')L.push(`Etagen: ${s.et}, Sonderpläne: ${s.so}`);if(s.l==='lk')L.push(`Meldergruppen: ${s.mg}`);if(s.l==='bso')L.push(`Umfang: ${n('teil',s.teil)}`);
- if(r.plan&&!r.upd)L.push(`Grundrisse: ${n('unt',s.unt)}`);L.push(`Extras: ${(x=>x.length?x.map(e=>EX[e][0]).join('; '):'keine')(s.ex.filter(e=>!(s.l==='bso'&&e==='beg')))}`,'',...r.L.map(([t,v])=>`– ${t}: ${typeof v==='number'?eu(v):v}`),`Richtpreis: ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`);return L}
+ if(['frp','fwp'].includes(s.l))L.push(`Art: ${n('art',s.art)}`);if(s.l==='frp')L.push(`Umfang: ${n('umf',s.umf)}`,`Etagen: ${s.et}, Ausgänge je Etage: ${s.we}`);if(s.l==='fwp')L.push(`Etagen: ${s.et}, Sonderpläne: ${s.so}`,`Grundfläche: ${n('gr',s.gr)}`);if(s.l==='lk')L.push(`Meldergruppen: ${s.mg}`);if(s.l==='bso')L.push(`Umfang: ${n('teil',s.teil)}`);
+ if(r.plan&&!r.upd)L.push(`Grundrisse: ${n('unt',s.unt)}`);L.push(`Extras: ${(x=>x.length?x.map(e=>EX[e][0]).join('; '):'keine')(s.ex.filter(e=>!(s.l==='bso'&&e==='beg')))}`);if(r.ind)return[...L,'','Individuelles Angebot gewünscht, kein Richtpreis angezeigt.'];L.push('',...r.L.map(([t,v])=>`– ${t}: ${typeof v==='number'?eu(v):v}`),`Richtpreis: ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`);return L}
 const wahl=k=>`<fieldset data-k="${k}"><legend id="l-${k}">${FR[k][0]}</legend><div class="ops" role="radiogroup" aria-labelledby="l-${k}">${FR[k][1].map(([v,t,h])=>`<button type="button" class="op" role="radio" data-v="${v}"><i></i><span>${t}${h?`<small>${h}</small>`:''}</span></button>`).join('')}</div></fieldset>`;
 const zahl=K=>`<fieldset><legend>Wie groß ist es?</legend><div class="zz">${K.map(k=>{const[t,h,mx,mn=1]=ZL[k];return`<div><label for="z-${k}">${t}<small>${h}</small></label><div class="zs"><button type="button" data-z="${k}" data-d="-1" aria-label="${t}: weniger">−</button><input id="z-${k}" type="number" inputmode="numeric" min="${mn}" max="${mx}"><button type="button" data-z="${k}" data-d="1" aria-label="${t}: mehr">+</button></div></div>`}).join('')}</div></fieldset>`;
 function form(){
  const l=S.l;$('rf').innerHTML=`<fieldset data-k="geb"><legend id="l-geb">Um welches Gebäude geht es?</legend><div class="gb" role="radiogroup" aria-labelledby="l-geb">${Object.entries(GEB).map(([k,g])=>`<button type="button" class="gt" role="radio" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${g[5]}</svg><span>${g[0]}</span></button>`).join('')}</div></fieldset>`
- +(l==='frp'?wahl('art')+wahl('umf')+zahl(['et','we']):l==='fwp'?wahl('art')+zahl(['et','so']):l==='lk'?zahl(['mg']):wahl('teil'))+(l==='bso'?'':wahl('unt'))
+ +(l==='frp'?wahl('art')+wahl('umf')+zahl(['et','we']):l==='fwp'?wahl('art')+zahl(['et','so'])+wahl('gr'):l==='lk'?zahl(['mg']):wahl('teil'))+(l==='bso'?'':wahl('unt'))
  +`<fieldset data-k="ex"><legend id="l-ex">Was kommt dazu?</legend><div class="ops" role="group" aria-labelledby="l-ex">${Object.entries(EX).filter(([v])=>!(l==='bso'&&v==='beg')).map(([v,[t,h]])=>`<button type="button" class="op m" role="checkbox" data-v="${v}"><i></i><span>${t}${h?`<small>${h}</small>`:''}</span></button>`).join('')}</div></fieldset>`;
  $('tabs').querySelectorAll('button').forEach(b=>{const on=b.dataset.l===l;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('rf').setAttribute('aria-labelledby','t-'+l);zeig()}
 function zeig(){
@@ -74,7 +75,8 @@ function zeig(){
  $('pt').textContent=LEI[S.l].n;$('pp').textContent=eu(r.netto);$('pb').textContent=`netto, ${euc(r.brutto)} inkl. 19 % MwSt.`;
  $('pl').innerHTML=r.L.map(([t,v])=>`<li><span>${t}</span><span>${typeof v==='number'?eu(v):v}</span></li>`).join('')+(S.ex.includes('druck')?'<li><span>Druck und Montage</span><span>auf Anfrage</span></li>':'');
  $('ph').textContent=r.hint+(r.gross?' Bei dieser Größe erstellen wir Ihnen gern ein individuelles Angebot.':'');$('mp').textContent=eu(r.netto);
- $('zf').innerHTML=`<b>${LEI[S.l].n}, ${esc(GEB[S.geb][0])}:</b> ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`}
+ const mk=$('mb').querySelector('small');mk.hidden=r.ind;if(r.ind){$('pp').textContent=$('mp').textContent='Individuell';$('pb').textContent='Ihr persönliches Angebot';$('pl').innerHTML='';$('ph').textContent='Bei großen Gebäuden hängt der Aufwand stark von Aufbau und Technik ab. Schicken Sie uns Ihre Angaben, wir kalkulieren das für Sie.'}
+ $('zf').innerHTML=`<b>${LEI[S.l].n}, ${esc(GEB[S.geb][0])}:</b> ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`;if(r.ind)$('zf').innerHTML=`<b>${LEI[S.l].n}, ${esc(GEB[S.geb][0])}:</b> individuelles Angebot`}
 const setz=(k,v)=>{const[,,mx,mn=1]=ZL[k];S[k]=Math.max(mn,Math.min(mx,Math.round(+v)||mn));zeig()};
 const tab=(l,fok)=>{S.l=l;form();history.replaceState(null,'','#'+LEI[l].h);if(fok)$('t-'+l).focus()};
 const pfeil=e=>['ArrowDown','ArrowRight'].includes(e.key)?1:['ArrowUp','ArrowLeft'].includes(e.key)?-1:0;
