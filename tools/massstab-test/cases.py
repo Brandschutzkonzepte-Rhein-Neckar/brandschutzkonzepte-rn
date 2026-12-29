@@ -26,14 +26,14 @@ async def main():
     x=await run(pg,INFO,'karte');ck('Laufkarte Vorderseite 1:150, Rückseite 1:50',[q['ps'] for q in x]==[150,50],[q['lab'] for q in x])
     x=await run(pg,INFO,'leer');ck('Leere Zeichnung: 1:200 bleibt, nicht gesetzt bleibt nicht gesetzt',[q['ps'] for q in x]==[200,0] and not any(q['u'] for q in x),[q['ps'] for q in x])
     # Duplizieren auf Datenebene
-    await run(pg,"async()=>{const d=JSON.parse(JSON.stringify(PLN.find(x=>x.id=='mehr')));d.id='kopie';PLN.push(d);await savePlan(d);return 1}")
+    await run(pg,"async()=>{const d=JSON.parse(JSON.stringify(PLN.find(x=>x.id=='mehr')));d.id='kopie';delete d.stand;delete d.folge;PLN.push(d);await savePlan(d);return 1}")
     await pg.close();pg=await opn(c,errs,None,NEU);x=await run(pg,INFO,'kopie');y=await run(pg,INFO,'mehr');ck('Kopie einer Zeichnung (Datenebene)',[(q['ps'],q['geo']) for q in x]==[(q['ps'],q['geo']) for q in y])
     # Rückgängig/Wiederholen
     await run(pg,OPEN,['mehr',0]);u=await run(pg,"async()=>{hist();setSc(page_(),75);commit();const a=pSc(page_());undo();const b=pSc(page_());redo();const c=pSc(page_());undo();await new Promise(r=>setTimeout(r,900));return[a,b,c,pSc(page_())]}");ck('Rückgängig / Wiederholen einer Maßstabsänderung',u==[75,100,75,100],u);await pg.close()
     # Blöcke
     pg=await fresh({});big="async n=>{const d={id:'gross',a:'',typ:'frei',fmt:'A3',or:'q',name:'gross',meta:{nr:'1'},pages:[{id:'p0',name:'S',f:null,side:'v',shapes:Array.from({length:n},(_,i)=>({id:'w'+i,t:'wall',pts:[[20+i%300,20],[20+i%300,120]],sw:1.6}))}]};setSc(d.pages[0],100);PLN.push(d);await savePlan(d);return d.pages[0].bloecke}"
     n=await run(pg,big,7000);db=await getdb(pg);nb=len([k for k in db['formen'] if k.startswith('gross')]);await pg.close();pg=await opn(c,errs,None,NEU);x=(await run(pg,INFO,'gross'))[0];ck('Mehrere Speicherblöcke',nb==n>1 and x['ps']==100 and x['n']==7000,f"{nb} Blöcke, Maßstab {x['ps']}, {x['n']} Formen")
-    await run(pg,"async()=>{const d=PLN.find(x=>x.id=='gross');d.pages[0].shapes=d.pages[0].shapes.slice(0,10);await savePlan(d);await new Promise(r=>setTimeout(r,200));return 1}");db=await getdb(pg);nb=len([k for k in db['formen'] if k.startswith('gross')]);await pg.close();pg=await opn(c,errs,None,NEU);x=(await run(pg,INFO,'gross'))[0];ck('Von mehreren auf einen Block geschrumpft',nb==1 and x['ps']==100 and x['n']==10,f"{nb} Block, Maßstab {x['ps']}, {x['n']} Formen")
+    await run(pg,"async()=>{const d=PLN.find(x=>x.id=='gross');d.pages[0].shapes=d.pages[0].shapes.slice(0,10);await savePlan(d);await new Promise(r=>setTimeout(r,200));return 1}");db=await getdb(pg);nb=len([k for k in db['formen'] if k.startswith('gross') and db['formen'][k]['s']]);await pg.close();pg=await opn(c,errs,None,NEU);x=(await run(pg,INFO,'gross'))[0];ck('Von mehreren auf einen Block geschrumpft',nb==1 and x['ps']==100 and x['n']==10,f"{nb} Block, Maßstab {x['ps']}, {x['n']} Formen")
     # mehrfach
     geo=x['geo'];ok=True
     for i in range(10):
@@ -59,6 +59,7 @@ async def main():
      'alt_dxf':({'sc':1},[{**W(),'auto':'dxf'}],{'mass':'1:200'},0,True,200),
      'alt_dxfScale':({'sc':1,'dxfScale':50},[W()],{},50,False,None),
      'alt_Gebaeudebreite':({'sc':1,'f':0,'img':'b','bg':bg(200)},[W()],{'meta':{'breite':'24,5'}},122.5,False,None),
+     'alt_Standardtext_100_zaehlt_nicht':({'sc':1,'img':'b','bg':bg(200),'bgR':20040},[W()],{'mass':'1:100'},0,True,100.2),
      'alt_leer':({'sc':1},[],{},0,False,None),
      'alt_nur_Text':({'sc':1},[{'id':'t','t':'text','x':50,'y':50,'w':40,'h':6,'text':'Hallo'}],{},0,False,None),
      'neu_echt_1zu1':({'sc':1,'bloecke':1,'massstab':1},[W()],{},1,False,None),
