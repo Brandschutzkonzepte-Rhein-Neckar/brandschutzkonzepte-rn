@@ -1,2 +1,3 @@
 tesseract.js 5.1.1, tesseract.js-core 5.1.1 (Apache-2.0), Sprachdaten deu (tessdata, Apache-2.0)
 pdf.js 3.11.174, Mozilla (Apache-2.0)
+Sicherheitszeichen (zeichen.js): Vektorgrafiken nach DIN EN ISO 7010 von Wikimedia Commons (File:ISO_7010_*.svg), gemeinfrei bzw. CC0; Dateien aus @iso-safety-signs/assets 2.0.0 (MIT, Karl Norling)
