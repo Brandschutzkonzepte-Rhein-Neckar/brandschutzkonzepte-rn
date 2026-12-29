@@ -4,7 +4,7 @@
 const PREISE={
  frp:{erster:179,weiterer:129,update:89},                    // Flucht- und Rettungspläne
  fwp:{uebersicht:199,geschoss:139,sonder:139,text:399,update:89}, // Feuerwehrpläne; text = Textteil und Abstimmung
- lk:{staffel:[[20,33],[50,29],[Infinity,25]],abstimmung:129}, // Laufkarten: bis 20 Stück, bis 50, darüber (je Karte)
+ lk:{staffel:[[20,45],[50,39],[Infinity,35]],abstimmung:149}, // Laufkarten: bis 20 Stück, bis 50, darüber (je Karte)
  bso:{ab:990,abc:1690},                                      // Brandschutzordnung, Begehung inklusive
  zeichnen:0.40,   // Aufschlag, wenn Grundrisse nachgezeichnet werden
  begehung:149,    // Pauschale, Anfahrt kommt dazu
