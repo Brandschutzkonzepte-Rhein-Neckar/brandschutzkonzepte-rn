@@ -3,9 +3,9 @@
    ============================================================ */
 const PREISE={
  frp:{erster:179,weiterer:129,update:89},                    // Flucht- und Rettungspläne
- fwp:{uebersicht:169,geschoss:119,sonder:119,text:299,update:89}, // Feuerwehrpläne; text = Textteil und Abstimmung
+ fwp:{uebersicht:169,geschoss:119,sonder:119,text:399,update:89}, // Feuerwehrpläne; text = Textteil und Abstimmung
  lk:{staffel:[[20,33],[50,29],[Infinity,25]],abstimmung:129}, // Laufkarten: bis 20 Stück, bis 50, darüber (je Karte)
- bso:{ab:299,abc:419},                                       // Brandschutzordnung
+ bso:{ab:990,abc:1690},                                      // Brandschutzordnung, Begehung inklusive
  zeichnen:0.40,   // Aufschlag, wenn Grundrisse nachgezeichnet werden
  begehung:149,    // Pauschale, Anfahrt kommt dazu
  express:0.50,    // Aufschlag für 48 Stunden
@@ -26,8 +26,8 @@ const GEB={
  kita:['Kita',1.3,1.3,1,1.3,'<rect x="3" y="12" width="8" height="8"/><rect x="13" y="12" width="8" height="8"/><circle cx="12" cy="7" r="3.5"/>'],
  hotel:['Hotel und Pension',1.5,1.5,1,1.5,'<path d="M3 19v-13M3 15h18v4M21 15v-2a4 4 0 0 0-4-4H9v6"/><circle cx="6" cy="11" r="1.5"/>'],
  pflege:['Pflegeheim',1.75,1.75,1,1.75,'<path d="M12 20s-8-4.5-8-10.5A4 4 0 0 1 12 7a4 4 0 0 1 8 2.5C20 15.5 12 20 12 20z"/>'],
- klinik:['Klinik und Krankenhaus',2,2,1,2,'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/>'],
- versamm:['Versammlungsstätte',2,2,1,2,'<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M2 19c0-4 2-6 5-6M22 19c0-4-2-6-5-6M7 19c0-5 2-8 5-8s5 3 5 8z"/>']
+ klinik:['Klinik und Krankenhaus',2,2,1,1.75,'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/>'],
+ versamm:['Versammlungsstätte',2,2,1,1.75,'<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M2 19c0-4 2-6 5-6M22 19c0-4-2-6-5-6M7 19c0-5 2-8 5-8s5 3 5 8z"/>']
 };
 /* ============================================================ */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -44,12 +44,12 @@ const ZL={et:['Etagen','mit Keller, falls genutzt',30],we:['Ausgänge je Etage',
 const S={l:'frp',geb:'buero',art:'neu',umf:'ges',unt:'cad',teil:'ab',ex:[],et:2,we:1,so:0,mg:12};
 const eu=n=>Math.round(n).toLocaleString('de-DE')+' €',euc=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',pl=(n,a,b)=>`${n} ${n===1?a:b}`;
 function rechne(s=S){
- const P=PREISE,L=[],g=GEB[s.geb],f=g[1+LEI[s.l].i],upd=s.art==='upd'&&['frp','fwp'].includes(s.l),plan=s.l!=='bso',beg=s.ex.includes('beg')||(plan&&!upd&&s.unt==='kein');let sum=0,fix=0,hint='';
+ const P=PREISE,L=[],g=GEB[s.geb],f=g[1+LEI[s.l].i],upd=s.art==='upd'&&['frp','fwp'].includes(s.l),plan=s.l!=='bso',beg=plan&&(s.ex.includes('beg')||!upd&&s.unt==='kein');let sum=0,fix=0,hint='';
  const add=(t,v)=>{sum+=v;L.push([t,v])};
  if(s.l==='frp'){const n=s.et*s.we;if(upd)add(pl(n,'Plan aktualisieren','Pläne aktualisieren'),n*P.frp.update);else{add('Erster Plan',P.frp.erster);if(n>1)add(pl(n-1,'weiterer Plan','weitere Pläne'),(n-1)*P.frp.weiterer)}hint=`${pl(n,'Plan','Pläne')}: je Etage ein Aushang pro Ausgang oder Treppenhaus.`}
  if(s.l==='fwp'){if(upd){add('Übersichtsplan aktualisieren',P.fwp.update);add(pl(s.et+s.so,'Plan aktualisieren','weitere Pläne aktualisieren'),(s.et+s.so)*P.fwp.update);hint='Textteil und Abstimmung mit der Feuerwehr klären wir nach Umfang der Änderungen.'}else{add('Übersichtsplan',P.fwp.uebersicht);add(pl(s.et,'Geschossplan','Geschosspläne'),s.et*P.fwp.geschoss);if(s.so)add(pl(s.so,'Sonderplan','Sonderpläne'),s.so*P.fwp.sonder);fix=P.fwp.text;hint='Ein Feuerwehrplan besteht aus Übersichtsplan, Geschossplänen und Textteil. Was nötig ist, legt die Brandschutzdienststelle fest.'}}
  if(s.l==='lk'){let r=s.mg,a=0,v=0;P.lk.staffel.forEach(([b,p])=>{const n=Math.min(r,b-a);v+=n*p;r-=n;a=b});add(pl(s.mg,'Laufkarte','Laufkarten'),v);fix=P.lk.abstimmung;hint='Je Meldergruppe brauchen Sie eine Laufkarte. Ab der 21. Karte sinkt der Stückpreis.'}
- if(s.l==='bso'){add(s.teil==='ab'?'Teil A und B':'Teil A, B und C',P.bso[s.teil]);hint='Ob Teil C nötig ist, hängt von Gebäude, Nutzung und Auflagen ab.'}
+ if(s.l==='bso'){add(s.teil==='ab'?'Teil A und B':'Teil A, B und C',P.bso[s.teil]);L.push(['Begehung vor Ort','inklusive']);hint='Erstellt mit unserem Sachverständigen, abgestimmt auf Ihr Gebäude. Ob Teil C nötig ist, hängt von Gebäude, Nutzung und Auflagen ab.'}
  const auf=(t,x)=>{if(x)add(t,Math.round(sum*x))};
  if(plan&&!upd&&s.unt!=='cad')auf(s.unt==='kein'?'Grundrisse neu zeichnen':'Grundrisse nachzeichnen',P.zeichnen);
  auf(`Mehraufwand ${g[0]}`,f-1);
@@ -60,19 +60,19 @@ function rechne(s=S){
 }
 function fuerMail(){const s=S,r=rechne(),n=(k,v)=>FR[k][1].find(o=>o[0]===v)[1],L=[`Leistung: ${LEI[s.l].n}`,`Gebäudeart: ${GEB[s.geb][0]}`];
  if(['frp','fwp'].includes(s.l))L.push(`Art: ${n('art',s.art)}`);if(s.l==='frp')L.push(`Umfang: ${n('umf',s.umf)}`,`Etagen: ${s.et}, Ausgänge je Etage: ${s.we}`);if(s.l==='fwp')L.push(`Etagen: ${s.et}, Sonderpläne: ${s.so}`);if(s.l==='lk')L.push(`Meldergruppen: ${s.mg}`);if(s.l==='bso')L.push(`Umfang: ${n('teil',s.teil)}`);
- if(r.plan&&!r.upd)L.push(`Grundrisse: ${n('unt',s.unt)}`);L.push(`Extras: ${s.ex.length?s.ex.map(e=>EX[e][0]).join('; '):'keine'}`,'',...r.L.map(([t,v])=>`– ${t}: ${eu(v)}`),`Richtpreis: ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`);return L}
+ if(r.plan&&!r.upd)L.push(`Grundrisse: ${n('unt',s.unt)}`);L.push(`Extras: ${(x=>x.length?x.map(e=>EX[e][0]).join('; '):'keine')(s.ex.filter(e=>!(s.l==='bso'&&e==='beg')))}`,'',...r.L.map(([t,v])=>`– ${t}: ${typeof v==='number'?eu(v):v}`),`Richtpreis: ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`);return L}
 const wahl=k=>`<fieldset data-k="${k}"><legend id="l-${k}">${FR[k][0]}</legend><div class="ops" role="radiogroup" aria-labelledby="l-${k}">${FR[k][1].map(([v,t,h])=>`<button type="button" class="op" role="radio" data-v="${v}"><i></i><span>${t}${h?`<small>${h}</small>`:''}</span></button>`).join('')}</div></fieldset>`;
 const zahl=K=>`<fieldset><legend>Wie groß ist es?</legend><div class="zz">${K.map(k=>{const[t,h,mx,mn=1]=ZL[k];return`<div><label for="z-${k}">${t}<small>${h}</small></label><div class="zs"><button type="button" data-z="${k}" data-d="-1" aria-label="${t}: weniger">−</button><input id="z-${k}" type="number" inputmode="numeric" min="${mn}" max="${mx}"><button type="button" data-z="${k}" data-d="1" aria-label="${t}: mehr">+</button></div></div>`}).join('')}</div></fieldset>`;
 function form(){
  const l=S.l;$('rf').innerHTML=`<fieldset data-k="geb"><legend id="l-geb">Um welches Gebäude geht es?</legend><div class="gb" role="radiogroup" aria-labelledby="l-geb">${Object.entries(GEB).map(([k,g])=>`<button type="button" class="gt" role="radio" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${g[5]}</svg><span>${g[0]}</span></button>`).join('')}</div></fieldset>`
  +(l==='frp'?wahl('art')+wahl('umf')+zahl(['et','we']):l==='fwp'?wahl('art')+zahl(['et','so']):l==='lk'?zahl(['mg']):wahl('teil'))+(l==='bso'?'':wahl('unt'))
- +`<fieldset data-k="ex"><legend id="l-ex">Was kommt dazu?</legend><div class="ops" role="group" aria-labelledby="l-ex">${Object.entries(EX).map(([v,[t,h]])=>`<button type="button" class="op m" role="checkbox" data-v="${v}"><i></i><span>${l==='bso'&&v==='beg'?'Begehung vor Ort':t}${h?`<small>${h}</small>`:''}</span></button>`).join('')}</div></fieldset>`;
+ +`<fieldset data-k="ex"><legend id="l-ex">Was kommt dazu?</legend><div class="ops" role="group" aria-labelledby="l-ex">${Object.entries(EX).filter(([v])=>!(l==='bso'&&v==='beg')).map(([v,[t,h]])=>`<button type="button" class="op m" role="checkbox" data-v="${v}"><i></i><span>${t}${h?`<small>${h}</small>`:''}</span></button>`).join('')}</div></fieldset>`;
  $('tabs').querySelectorAll('button').forEach(b=>{const on=b.dataset.l===l;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('rf').setAttribute('aria-labelledby','t-'+l);zeig()}
 function zeig(){
  const r=rechne(),f=$('rf');f.querySelectorAll('[data-v]').forEach(b=>{const k=b.closest('[data-k]').dataset.k,v=b.dataset.v,on=k==='ex'?S.ex.includes(v)||(v==='beg'&&r.beg):S[k]===v;b.setAttribute('aria-checked',on);if(k!=='ex')b.tabIndex=on?0:-1;if(v==='beg')b.disabled=r.beg&&!S.ex.includes('beg')});
  const u=f.querySelector('[data-k=unt]');if(u)u.hidden=r.upd;Object.keys(ZL).forEach(k=>{const i=$('z-'+k);if(i)i.value=S[k]});
  $('pt').textContent=LEI[S.l].n;$('pp').textContent=eu(r.netto);$('pb').textContent=`netto, ${euc(r.brutto)} inkl. 19 % MwSt.`;
- $('pl').innerHTML=r.L.map(([t,v])=>`<li><span>${t}</span><span>${eu(v)}</span></li>`).join('')+(S.ex.includes('druck')?'<li><span>Druck und Montage</span><span>auf Anfrage</span></li>':'');
+ $('pl').innerHTML=r.L.map(([t,v])=>`<li><span>${t}</span><span>${typeof v==='number'?eu(v):v}</span></li>`).join('')+(S.ex.includes('druck')?'<li><span>Druck und Montage</span><span>auf Anfrage</span></li>':'');
  $('ph').textContent=r.hint+(r.gross?' Bei dieser Größe erstellen wir Ihnen gern ein individuelles Angebot.':'');$('mp').textContent=eu(r.netto);
  $('zf').innerHTML=`<b>${LEI[S.l].n}, ${esc(GEB[S.geb][0])}:</b> ${eu(r.netto)} netto, ${euc(r.brutto)} inkl. MwSt.`}
 const setz=(k,v)=>{const[,,mx,mn=1]=ZL[k];S[k]=Math.max(mn,Math.min(mx,Math.round(+v)||mn));zeig()};
