@@ -11,3 +11,4 @@ t6.py  Kundenausgabe gegen Arbeitsstand: was ist wirklich noch in der Datei
 t7.py  Versionsschutz: 1.1.4, Zwischenstand und zuvor veröffentlichter Stand auf derselben lokalen Datenbank
 t8.py  ausgelieferte Testumgebung (tools/testumgebung) mit echten Sicherheitsregeln, Mac- und iPad-Größe
 d2.py + aussen.py  Kundenausgabe aller Testdateien, unabhängig mit MuPDF und Poppler geprüft
+t9.py  Grundriss automatisch erstellen: Geometrie, Bearbeitbarkeit, Maßstab
