@@ -13,3 +13,4 @@ t8.py  ausgelieferte Testumgebung (tools/testumgebung) mit echten Sicherheitsreg
 d2.py + aussen.py  Kundenausgabe aller Testdateien, unabhängig mit MuPDF und Poppler geprüft
 t9.py  Grundriss automatisch erstellen: Geometrie, Bearbeitbarkeit, Maßstab
 t10.py  Vollständigkeit: Treppen, Aufzüge, Balkone, dünne Wände, Maßstab, Export
+t11.py  Pläne verschiedener Büros: übernehmen, exportieren (Pläne liegen nicht im Repo)

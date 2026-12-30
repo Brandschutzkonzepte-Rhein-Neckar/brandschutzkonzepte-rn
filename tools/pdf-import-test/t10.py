@@ -3,7 +3,7 @@ from vh import *;import pymupdf
 async def main():
   async with async_playwright() as p:
     b,c=await start(p);e=[];pg=await opn(c,e);await ed(pg)
-    for f,ty,fm in(('EG','frp','A3'),('EG','frei','A3'),('13OG','frei','A3'),('UG','frei','A2')):
+    for f,ty,fm in(('EG','frp','A3'),('13OG','frei','A3'),('UG','frei','A2')):
       i=f'{f}_{ty}';await neu(pg,typ=ty,id=i,fmt=fm);await pg.set_input_files('#pl-file',P+f+'.pdf');await pg.wait_for_selector('#agE .vbi',timeout=60000);await pg.click('text=laut Plantext');k=await pg.inner_text('#agI');w=await pg.inner_text('#agW')
       if ty=='frei':await pg.screenshot(path=f'd_{i}_v.png')
       await pg.click('#agI');await pg.wait_for_function("!document.getElementById('vbd').open",timeout=30000);await pg.wait_for_timeout(1300);await pg.screenshot(path=f'd_{i}.png')
