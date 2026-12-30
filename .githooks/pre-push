@@ -1,0 +1,4 @@
+#!/bin/sh
+# Seiten, Vorrendern, Sitemap und SEO-Prüfung vor jedem Hochladen
+cd "$(git rev-parse --show-toplevel)" && python3 tools/seo/bauen.py || exit 1
+git diff --quiet || { echo "Erzeugte Dateien haben sich geändert: bitte mit committen."; exit 1; }
