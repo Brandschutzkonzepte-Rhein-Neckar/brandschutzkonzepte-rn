@@ -418,16 +418,15 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 @media(max-width:980px){.lcards{grid-template-columns:minmax(0,1fr)}.lc figure{height:220px}}
 
 /* Branchen: eine Farbe je Bereich */
-.bt{background:var(--tb,#fff);color:var(--tf,var(--ink))}.bt h3,.bt .k{color:var(--tf,var(--ink))}.bt .k{opacity:.8}
+.bt{background:var(--tb,#fff);color:var(--tf,var(--ink))}.bt h3,.bt .k{color:var(--tf,var(--ink))}
 .bt .ic svg{stroke:var(--ti,var(--ink))}
-.bt .ghost{position:absolute;right:-6%;bottom:-10%;width:58%;max-width:260px;aspect-ratio:1;opacity:.1;pointer-events:none;transition:transform .6s var(--e1),opacity .4s}
-.bt .ghost svg{width:100%;height:100%;fill:none;stroke:var(--tf,var(--ink));stroke-width:.8}
-.bt:hover .ghost{transform:translate(-4px,-4px) rotate(-3deg);opacity:.16}
 .bt[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--or)}
-.bt{--tb:#F3E9E2;--tf:#111214;--ti:#C4500C}.bt .ghost{opacity:.13}.bt .ghost svg{stroke:#8a6a55}.bt:hover{--tb:#F6E2D4}
-.bento .bt{grid-column:span 4;grid-row:auto;min-height:190px}
+.bt{--tb:#F3E9E2;--tf:#111214;--ti:#C4500C}.bt:hover{--tb:#F6E2D4}
+.bento .bt{grid-column:span 4;grid-row:auto;min-height:270px;display:grid;grid-template:1fr auto auto/minmax(0,1fr);gap:10px}
+.bt .dr{position:absolute;top:20px;right:18px;width:68%;height:calc(100% - 130px);object-fit:contain;object-position:100% 100%;mix-blend-mode:multiply;transition:transform .5s var(--e1)}.bt:hover .dr{transform:translateY(-3px)}
+.bt .k .pl{flex:none;width:36px;height:36px;border-radius:50%;border:1.4px solid var(--or);color:#C4500C;display:grid;place-items:center;transition:background .25s,color .25s}.bt:hover .pl,.bt[aria-expanded=true] .pl{background:var(--or);color:#111}
 @media(max-width:980px){.bento .bt{grid-column:span 3}}
-@media(max-width:560px){.bento .bt{grid-column:auto;min-height:130px}}
+@media(max-width:560px){.bento .bt{grid-column:auto;min-height:236px}}
 /* Partnerfeld für Architekten und Bauherren */
 .ptn{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);color:#fff;border-radius:28px;overflow:hidden;margin-bottom:12px}
 .ptn .tx{background:var(--ink);padding:clamp(26px,3.6vw,52px);display:flex;flex-direction:column;gap:20px;align-items:flex-start}
@@ -1149,16 +1148,16 @@ function renderResult(){
 
 /* ===== Branchen ===== */
 const BR=[
- {c:'b1',col:'blue',t:'Büro und Verwaltung',ic:'<path d="M10 42V8h20v34M30 18h8v24M6 42h36"/><path d="M16 14h3M21 14h3M16 20h3M21 20h3M16 26h3M21 26h3M18 42v-8h4v8"/>',ch:['Viele Personen, wechselnde Belegung','Lange Flure und offene Bürolandschaften','Umnutzung von Flächen'],ms:['Klare Rettungswege und Beschilderung','Flucht- und Rettungspläne je Geschoss','Brandschutzordnung für den Betrieb'],sv:['frp','gb','bso','fl'],fa:'Büro und Verwaltung'},
- {c:'b2',col:'rust',t:'Gewerbe und Industrie',ic:'<path d="M4 42V22l10 6v-6l10 6v-6l10 6V8h8v34z"/><path d="M4 42h40M12 36h4M22 36h4M32 36h4"/>',ch:['Brandlasten durch Lager und Produktion','Große Brandabschnitte','Anlagentechnik und Feuerwehrzufahrt'],ms:['Brandschutzkonzept und Gutachten','Feuerwehrpläne und Laufkarten','Betreuung durch Brandschutzbeauftragten'],sv:['k','fwp','flk','bsb'],fa:'Gewerbe und Industrie'},
- {c:'b3',col:'sand',t:'Immobilien\u00adverwaltungen',ic:'<path d="M6 40V18l18-12 18 12v22H6z"/><path d="M18 40V26h12v14"/><path d="M14 20h4M30 20h4"/>',ch:['Viele Objekte mit unterschiedlichem Stand','Betreiberpflichten','Mieterwechsel und Umbauten'],ms:['Bestandsaufnahme per Gutachten','Aktualisierung vorhandener Pläne','Begleitung bei Brandschau'],sv:['g','frp','bs','fl'],fa:'Wohnimmobilie'},
- {c:'b4',col:'green',t:'Öffentliche Einrichtungen',ic:'<path d="M4 40h40M8 40V20M18 40V20M30 40V20M40 40V20M4 18 24 6l20 12z"/>',ch:['Hohe Personenzahl, teils ortsunkundig','Regelmäßige Behördenprüfung','Räumung großer Gruppen'],ms:['Flucht- und Rettungspläne','Brandschutzordnung','Feuerwehrpläne'],sv:['frp','bso','fwp','bs'],fa:'Öffentliche Einrichtung'},
- {c:'b5',col:'red',t:'Gesundheitswesen',ic:'<rect x="6" y="6" width="36" height="36" rx="4"/><path d="M24 14v20M14 24h20"/>',ch:['Personen, die sich nicht selbst retten können','Nachtbetrieb mit wenig Personal','Horizontale Evakuierung'],ms:['Brandschutzkonzept für Sonderbauten','Feuerwehrpläne','Externer Brandschutzbeauftragter'],sv:['k','bsb','fwp','bso'],fa:'Gesundheitswesen'},
- {c:'b6',col:'peach',t:'Hotel und Gastronomie',ic:'<path d="M6 34h36M8 34V22a16 12 0 0 1 32 0v12M24 10V6M4 40h40"/>',ch:['Ortsunkundige Gäste','Küchen als Brandrisiko','Nachtbetrieb'],ms:['Gut lesbare Flucht- und Rettungspläne','Feuerlöscher passend zur Küche','Brandschutzordnung'],sv:['frp','fl','gb','bso'],fa:'Hotel und Gastronomie'}
+ {c:'b1',im:['buero',960,520],col:'blue',t:'Büro und Verwaltung',ic:'<path d="M10 42V8h20v34M30 18h8v24M6 42h36"/><path d="M16 14h3M21 14h3M16 20h3M21 20h3M16 26h3M21 26h3M18 42v-8h4v8"/>',ch:['Viele Personen, wechselnde Belegung','Lange Flure und offene Bürolandschaften','Umnutzung von Flächen'],ms:['Klare Rettungswege und Beschilderung','Flucht- und Rettungspläne je Geschoss','Brandschutzordnung für den Betrieb'],sv:['frp','gb','bso','fl'],fa:'Büro und Verwaltung'},
+ {c:'b2',im:['gewerbe',960,362],col:'rust',t:'Gewerbe und Industrie',ic:'<path d="M4 42V22l10 6v-6l10 6v-6l10 6V8h8v34z"/><path d="M4 42h40M12 36h4M22 36h4M32 36h4"/>',ch:['Brandlasten durch Lager und Produktion','Große Brandabschnitte','Anlagentechnik und Feuerwehrzufahrt'],ms:['Brandschutzkonzept und Gutachten','Feuerwehrpläne und Laufkarten','Betreuung durch Brandschutzbeauftragten'],sv:['k','fwp','flk','bsb'],fa:'Gewerbe und Industrie'},
+ {c:'b3',im:['wohnen',747,520],col:'sand',t:'Immobilien\u00adverwaltungen',ic:'<path d="M6 40V18l18-12 18 12v22H6z"/><path d="M18 40V26h12v14"/><path d="M14 20h4M30 20h4"/>',ch:['Viele Objekte mit unterschiedlichem Stand','Betreiberpflichten','Mieterwechsel und Umbauten'],ms:['Bestandsaufnahme per Gutachten','Aktualisierung vorhandener Pläne','Begleitung bei Brandschau'],sv:['g','frp','bs','fl'],fa:'Wohnimmobilie'},
+ {c:'b4',im:['oeffentlich',960,390],col:'green',t:'Öffentliche Einrichtungen',ic:'<path d="M4 40h40M8 40V20M18 40V20M30 40V20M40 40V20M4 18 24 6l20 12z"/>',ch:['Hohe Personenzahl, teils ortsunkundig','Regelmäßige Behördenprüfung','Räumung großer Gruppen'],ms:['Flucht- und Rettungspläne','Brandschutzordnung','Feuerwehrpläne'],sv:['frp','bso','fwp','bs'],fa:'Öffentliche Einrichtung'},
+ {c:'b5',im:['gesundheit',960,401],col:'red',t:'Gesundheitswesen',ic:'<rect x="6" y="6" width="36" height="36" rx="4"/><path d="M24 14v20M14 24h20"/>',ch:['Personen, die sich nicht selbst retten können','Nachtbetrieb mit wenig Personal','Horizontale Evakuierung'],ms:['Brandschutzkonzept für Sonderbauten','Feuerwehrpläne','Externer Brandschutzbeauftragter'],sv:['k','bsb','fwp','bso'],fa:'Gesundheitswesen'},
+ {c:'b6',im:['hotel',828,520],col:'peach',t:'Hotel und Gastronomie',ic:'<path d="M6 34h36M8 34V22a16 12 0 0 1 32 0v12M24 10V6M4 40h40"/>',ch:['Ortsunkundige Gäste','Küchen als Brandrisiko','Nachtbetrieb'],ms:['Gut lesbare Flucht- und Rettungspläne','Feuerlöscher passend zur Küche','Brandschutzordnung'],sv:['frp','fl','gb','bso'],fa:'Hotel und Gastronomie'}
 ];
 let BO=-1;
 function renderBento(){
- $('bento').innerHTML=BR.map((b,i)=>`<button class="bt ${b.c} c-${b.col}" aria-expanded="false" aria-controls="bdet" data-i="${i}"><span class="ic"><svg viewBox="0 0 48 48">${b.ic}</svg></span><span class="ghost" aria-hidden="true"><svg viewBox="0 0 48 48">${b.ic}</svg></span><h3>${b.t}</h3><span class="k">${b.sv.length} passende Leistungen <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`).join('')+'<div class="pn bdet" id="bdet" hidden aria-live="polite"></div>';
+ $('bento').innerHTML=BR.map((b,i)=>`<button class="bt ${b.c} c-${b.col}" aria-expanded="false" aria-controls="bdet" data-i="${i}"><span class="ic"><svg viewBox="0 0 48 48">${b.ic}</svg></span><img class="dr" src="img/br-${b.im[0]}.webp" width="${b.im[1]}" height="${b.im[2]}" alt="" loading="lazy"><h3>${b.t}</h3><span class="k">${b.sv.length} passende Leistungen <i class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i></span></button>`).join('')+'<div class="pn bdet" id="bdet" hidden aria-live="polite"></div>';
  $('bento').querySelectorAll('.bt').forEach(b=>b.onclick=()=>openBr(+b.dataset.i));
  partnerInit();
 }
