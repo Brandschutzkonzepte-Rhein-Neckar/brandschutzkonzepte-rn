@@ -1329,9 +1329,9 @@ const num=v=>{const n=parseFloat(String(v??'').trim().replace(',','.'));return i
 const pSc=p=>p&&!p.massstabUnklar&&p.massstab>0?p.massstab:0;
 /* Vier Zustände: ok (gesetzt) · fehlt (nötig, aber nicht gesetzt) · unklar (früher verloren oder beschädigt) · ohne (kein Maßstab nötig).
    Nötig ist er auf Flucht- und Rettungsplänen, Feuerwehrplänen und Laufkarten sowie auf freien Zeichnungen mit Grundriss oder Maßen.
-   Freie Zeichnungen und Laufkarten können ausdrücklich ohne Maßstab geführt werden, aber nicht, solange Maße auf der Seite stehen. */
+   Freie Zeichnungen, Laufkarten und Rückseiten ohne Grundriss können ausdrücklich ohne Maßstab geführt werden, aber nicht, solange Maße auf der Seite stehen. */
 const mstMasse=p=>visS(p).some(s=>s.t=='dim'||(s.lab&&['route','area'].includes(s.t)));
-const mstWahl=(p,d)=>['frei','lk'].includes(d?.typ)&&!p.massstabUnklar&&!pSc(p)&&!mstMasse(p);
+const mstWahl=(p,d)=>(['frei','lk'].includes(d?.typ)||(p.side=='r'&&!hasGeo(p)))&&!p.massstabUnklar&&!pSc(p)&&!mstMasse(p);
 const mstMuss=(p,d)=>mstMasse(p)||(!(p.ohneMassstab&&mstWahl(p,d))&&(d?.typ!='frei'||hasGeo(p)||visS(p).some(s=>s.t=='mob')));
 const scStat=(p,d)=>p?.massstabUnklar?'unklar':pSc(p)?'ok':p&&mstMuss(p,d)?'fehlt':'ohne';
 const scLab=(p,d)=>({unklar:'ungeklärt',ok:scTx(pSc(p)),fehlt:'nicht gesetzt',ohne:'ohne Maßstab'})[scStat(p,d)];
