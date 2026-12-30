@@ -3,7 +3,7 @@ Aufruf: paket.py <entpackter Ordner> <sym.json> <Ziel.zip>. Das Ergebnis ist liz
 import sys,json,glob,os,re,zipfile
 Z,J,A=sys.argv[1:4];S=Z+'/symbole';j=json.load(open(J,encoding='utf8'));d={};pak=[];L=[]
 def add(f):
-    n=os.path.relpath(f,S if f.startswith(S) else Z).replace(os.sep,'/');assert re.fullmatch(r'[\w./() -]+',n,re.A),n;L.append((f,n));return n
+    n=os.path.relpath(f,S if f.startswith(S+'/') else Z).replace(os.sep,'/');assert re.fullmatch(r'[\w./() -]+',n,re.A),n;L.append((f,n));return n
 for o,vor,t in(('01_DIN_14095','FW','Feuerwehrplan (DIN 14095 / DIN 14034-6)'),('02_ASR_A1-3_DIN_7010','','Flucht- und Rettungsplan (ASR A1.3 / DIN EN ISO 7010)'),('03_DIN_14675','LK','Feuerwehr-Laufkarte (DIN 14675)')):
     for f in sorted(glob.glob(f'{S}/{o}/PDF/*.pdf')):
         b=os.path.basename(f)[:-4];m=re.match(r'^(D-[EPW]\d{3}|[EFMPW]\d{3}[a-e]?|\d\d(?:-\d\d)?[a-z]?)_(.*)$',b);nr=m[1] if m else ''
