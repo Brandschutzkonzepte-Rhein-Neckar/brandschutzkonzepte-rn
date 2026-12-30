@@ -408,6 +408,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 .lc{background:#fff;border-radius:26px;padding:clamp(20px,2vw,28px);display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 1px #0000000d,0 24px 48px -40px #0007}
 .lc figure{margin:0 0 6px;height:clamp(200px,18vw,250px);display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 60%,#ff7f3614,transparent 70%)}
 .lc figure{position:relative}.lc figure img{position:absolute;inset:0;margin:auto;width:92%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 20px #00000026)}
+.lc figure.zg{background:none}.lc figure.zg img{width:100%;filter:none}
 .lc h3{font-size:clamp(24px,2.2vw,30px)}
 .lc ul{border-top:1px solid var(--line);margin-bottom:6px}
 .lc li button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink);transition:color .2s}
@@ -844,7 +845,7 @@ const ARROW='<svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
 /* ===== Leistungen ===== */
 const SV={k:'Brandschutzkonzepte',g:'Brandschutzgutachten',fb:'Fachbauleitung Brandschutz',frp:'Flucht- und Rettungspläne',fwp:'Feuerwehrpläne',flk:'Feuerwehrlaufkarten',bso:'Brandschutzordnung',bsb:'Externer Brandschutzbeauftragter',gb:'Gefährdungsbeurteilung',fl:'Ausstattung mit Feuerlöschern',bs:'Begleitung bei Brandschau'};
 const CATS=[
- {n:'01',t:'Planung & Konzepte',s:'Für Neubau, Umbau und Nutzungsänderung',d:'Wir entwickeln die brandschutztechnische Grundlage Ihres Gebäudes und begleiten die Umsetzung auf der Baustelle.',sv:['k','g','fb'],img:'img/konzepte.webp',fit:'contain',alt:'Isometrischer Schnitt durch ein Bürogebäude mit Brandabschnitten, Brandschutztüren, Feuerlöschern, Wandhydranten und Rettungswegkennzeichnung'},
+ {n:'01',t:'Planung & Konzepte',s:'Für Neubau, Umbau und Nutzungsänderung',d:'Wir entwickeln die brandschutztechnische Grundlage Ihres Gebäudes und begleiten die Umsetzung auf der Baustelle.',sv:['k','g','fb'],img:'img/planung-konzepte.webp',fit:'contain',cl:'zg',alt:'Isometrische Zeichnung eines Bürogebäudes mit hervorgehobenen Brandabschnitten, Rettungsweg, Treppenraum und Brandschutztüren'},
  {n:'02',t:'Pläne & Dokumentation',s:'Für Betrieb, Feuerwehr und Behörden',d:'Verständliche Pläne und Ordnungen, die im Ernstfall Orientierung geben und die Vorgaben von Normen und Feuerwehr berücksichtigen.',sv:['frp','fwp','flk','bso'],img:'img/plaene2.webp',fit:'contain',alt:'Gerahmter Flucht- und Rettungsplan, Feuerwehrplan-Ordner und gestapelte Grundrisse'},
  {n:'03',t:'Betrieblicher Brandschutz',s:'Für den laufenden Betrieb',d:'Wir unterstützen Sie im Alltag: bei Beurteilung, Ausstattung und Behördenterminen.',sv:['bsb','gb','fl','bs'],img:'img/betrieb.webp',fit:'contain',alt:'Flurausschnitt mit Feuerlöscher, Handfeuermelder, Brandschutztür, Rettungszeichen und Prüf-Checkliste'}
 ];
@@ -854,7 +855,7 @@ const ART={
 };
 let cur=0;
 function renderLC(){
- $('lcards').innerHTML=CATS.map((k,i)=>`<article class="lc rv" id="lc${i}"><figure><img src="${k.img}" alt="${k.alt}" loading="lazy"></figure><span class="idx"><b>${k.n}</b> ${k.s}</span><h3>${k.t}</h3><ul>${k.sv.map(s=>`<li><button data-s="${s}" aria-label="${SV[s].replace(/&shy;/g,'')} anfragen"><span>${SV[s]}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></li>`).join('')}</ul><button class="btn sm" data-cat="${i}">Bereich anfragen ${ARROW}</button></article>`).join('');
+ $('lcards').innerHTML=CATS.map((k,i)=>`<article class="lc rv" id="lc${i}"><figure${k.cl?` class="${k.cl}"`:''}><img src="${k.img}" alt="${k.alt}" loading="lazy"></figure><span class="idx"><b>${k.n}</b> ${k.s}</span><h3>${k.t}</h3><ul>${k.sv.map(s=>`<li><button data-s="${s}" aria-label="${SV[s].replace(/&shy;/g,'')} anfragen"><span>${SV[s]}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></li>`).join('')}</ul><button class="btn sm" data-cat="${i}">Bereich anfragen ${ARROW}</button></article>`).join('');
  $('lcards').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>prefill([b.dataset.s]));
  $('lcards').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>prefill(CATS[+b.dataset.cat].sv));
 }
