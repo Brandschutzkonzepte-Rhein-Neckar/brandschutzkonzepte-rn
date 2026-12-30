@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
-<script src="/dashboard/speicher.js?v=2e0a7e8"></script>
+<script src="/dashboard/speicher.js?v=edf0144"></script>
 
 <meta name="claude:search" content="Internes Dashboard einer Brandschutzfirma: Aufträge mit Kunde, Objekt, Leistungen und Status, ein 3D-Gebäude mit Planstatus je Geschoss, Pipeline nach Phasen, Terminliste und Wiedervorlagen. Das Team pflegt alles gemeinsam, Änderungen erscheinen live. Hellgraues Dashboard mit runden Icon-Buttons, dünner Schrift, Schwarz und Orange, angelehnt an ein Logistik-Leitstand-Design.">
 
@@ -1459,7 +1459,7 @@ const bgMap=(a,p)=>{const pid=bgPid(a,p);if(!pid||!p.bg)return null;const dd=dim
    m               bestätigter Maßstab des Originals (100 bei 1:100), fehlt = nicht bestätigt      op  Deckkraft      lk/hid  gesperrt/ausgeblendet
    c               Bereinigung: far Farben, leb Ebenen, lan zusätzlich eingeschaltete Ebenen, ber Bereiche, aus/an einzelne Elemente („3-7,12“)
    hin             Hinweise zu nicht unterstützten Inhalten */
-const PDFLIB=LIBS+'pdf/pdf-lib.min.js?v=1.17.1',VPLJS=LIBS+'pdf/vplan.js?v=2',VGRJS=LIBS+'pdf/grundriss.js?v=5';
+const PDFLIB=LIBS+'pdf/pdf-lib.min.js?v=1.17.1',VPLJS=LIBS+'pdf/vplan.js?v=3',VGRJS=LIBS+'pdf/grundriss.js?v=6';
 const vbLib=async()=>{await Promise.all([loadJS(PDFJS+'pdf.min.js'),loadJS(PDFLIB)]);await loadJS(VPLJS);await loadJS(VGRJS);window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return window.VPlan};
 const VB={src:new Map(),les:new Map(),fil:new Map(),img:new Map(),til:null,err:new Map(),run:new Set(),alt:{},exp:{}};
 const vbC=(M,k,f,max)=>{if(M.has(k)){const v=M.get(k);M.delete(k);M.set(k,v);return v}const v=f();M.set(k,v);Promise.resolve(v).catch(()=>M.delete(k));while(M.size>max)M.delete(M.keys().next().value);return v};
@@ -1690,7 +1690,7 @@ async function agForm({el,W,i,R,A,mz,tx=[],file,zu,zurueck,wechsel,setV,weg}){co
  /* Vorschau auf das Gebäude zuschneiden */
  const schnitt=()=>{const b=E.box,k=b.map(v=>Math.round(v)).join();if(EB==k)return;EB=k;const r=V.c.getBoundingClientRect(),bw=Math.max(20,b[2]-b[0]),bh=Math.max(20,b[3]-b[1]);V.s=Math.min(r.width/bw,r.height/bh)*.92;V.x=(b[0]+b[2])/2-r.width/V.s/2;V.y=(b[1]+b[3])/2-r.height/V.s/2;V.draw();V.sched()};
  /* Zweiter Durchgang mit dem bestätigten Maßstab. Er zählt nur, wenn nichts verloren geht und nicht mehr offen bleibt */
- const pruefe=M=>{W.pr=M+'|'+(W.agb||'');const alt=E,L=g=>g.waende.reduce((n,q)=>n+Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]),0),n=g=>[...g.waende,...g.tueren,...g.fenster,...g.offen].filter(o=>!o.s).length+g.rest.length;try{W.wk2?.terminate();const w=W.wk2=new Worker(VGRJS);w.onmessage=e=>{w.terminate();const g=e.data.E;if(weg()||E!==alt||W.m!=M||!g)return;if(L(g)>=L(alt)*.985&&L(g)<L(alt)*1.1&&n(g)<=n(alt)&&g.tueren.length>=alt.tueren.length&&g.linien.length>=alt.linien.length*.9){E=g;neu()}};w.onerror=e=>{e.preventDefault?.();w.terminate()};w.postMessage({R:{B:{w:B.w,h:B.h},EL:R.EL,LAY:R.LAY},M,opt:W.agb?{box:W.agb}:{ueb}})}catch(e){console.error(e)}};
+ const pruefe=M=>{W.pr=M+'|'+(W.agb||'');const alt=E,L=g=>g.waende.reduce((n,q)=>n+Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]),0),n=g=>[...g.waende,...g.tueren,...g.fenster,...g.offen].filter(o=>!o.s).length+g.rest.length;try{W.wk2?.terminate();const w=W.wk2=new Worker(VGRJS);w.onmessage=e=>{w.terminate();const g=e.data.E;if(weg()||E!==alt||W.m!=M||!g)return;if(L(g)>=L(alt)*.985&&L(g)<L(alt)*1.1&&n(g)<=n(alt)&&g.tueren.length>=alt.tueren.length&&g.linien.length>=alt.linien.length*.9&&['t','a'].every(k=>g.linien.filter(l=>l.k==k).length>=alt.linien.filter(l=>l.k==k).length)){E=g;neu()}};w.onerror=e=>{e.preventDefault?.();w.terminate()};w.postMessage({R:{B:{w:B.w,h:B.h},EL:R.EL,LAY:R.LAY},M,opt:W.agb?{box:W.agb}:{ueb}})}catch(e){console.error(e)}};
  const rechne=M=>{const key=M+'|'+(W.agb||'');if(E&&EM==key)return;EM=key;const z=++lauf;$('agE').innerHTML='<p class="lbl">Grundriss wird gesucht … Große Übersichtsblätter können bis zu einer Minute dauern. Schneller geht es mit einem eingerahmten Geschoss.</p>';E=null;V.draw();const fertig=x=>{if(z!=lauf||weg())return;E=x;if(x.waende.length&&!W.agb&&!zieh)schnitt();neu()},leer=f=>({fehler:f,waende:[],tueren:[],fenster:[],offen:[],linien:[],rest:[]}),opt=W.agb?{box:W.agb}:{ueb};W.wk?.terminate();W.wk=null;if(mb>=600&&!W.agb)return fertig(leer(3));const direkt=()=>setTimeout(()=>{if(z!=lauf||weg())return;try{fertig(VG.erkennen(R,M,{...opt,max:20000}))}catch(e){console.error(e);fertig(leer(e?.zeit?2:1))}},30);
   try{const w=W.wk=new Worker(VGRJS);w.onmessage=e=>{w.terminate();if(W.wk==w)W.wk=null;if(e.data.fehler)console.error('Grundriss',e.data.text);fertig(e.data.E||leer(e.data.fehler))};w.onerror=e=>{e.preventDefault?.();w.terminate();if(W.wk==w){W.wk=null;direkt()}};w.postMessage({R:{B:{w:R.B.w,h:R.B.h},EL:R.EL,LAY:R.LAY},M,opt})}catch(e){console.error(e);direkt()}};
  const ordn=()=>{const nd=ziel=='neu',ty=$('agT').value,dd=nd?{typ:PART[ty]?PART[ty][0]:ty,fmt:$('agP').value,or:$('agO').value}:{typ:d.typ,fmt:d.fmt||'A3',or:d.or||'q'};return{dd,ar:area_(dd,ziel=='hier'?p:{})}};
