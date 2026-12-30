@@ -12,3 +12,4 @@ t7.py  Versionsschutz: 1.1.4, Zwischenstand und zuvor veröffentlichter Stand au
 t8.py  ausgelieferte Testumgebung (tools/testumgebung) mit echten Sicherheitsregeln, Mac- und iPad-Größe
 d2.py + aussen.py  Kundenausgabe aller Testdateien, unabhängig mit MuPDF und Poppler geprüft
 t9.py  Grundriss automatisch erstellen: Geometrie, Bearbeitbarkeit, Maßstab
+t10.py  Vollständigkeit: Treppen, Aufzüge, Balkone, dünne Wände, Maßstab, Export
