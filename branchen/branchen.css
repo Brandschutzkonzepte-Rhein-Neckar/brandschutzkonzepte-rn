@@ -1,0 +1,8 @@
+.bi{background:#fff;border-radius:26px;aspect-ratio:8/5;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1px #0000000d}.ah .bi img{border-radius:0;max-height:100%;object-fit:contain}
+.kn{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
+article section .lg{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lg li{background:#fff;border-radius:18px;padding:18px 20px!important;margin:0!important;box-shadow:inset 0 0 0 1px #0000000f}.lg b{display:block;line-height:1.3;hyphens:auto}.lg span{display:block;color:var(--mut);font-size:16px;line-height:1.45;margin-top:4px}
+.rfl>div{border-top:1px solid var(--line);padding:18px 0}.rfl>div:last-child{border-bottom:1px solid var(--line)}.rfl h3{font-size:20px;font-weight:400;letter-spacing:-.01em;line-height:1.3;margin-bottom:4px}.rfl p{margin:0;color:var(--mut)}
+.wb{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.wb a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:40px;background:#fff;border:1px solid var(--line);text-decoration:none}.wb a:hover{color:var(--ord);border-color:var(--ord)}
+.card.bk img{object-fit:contain;background:#fff;padding:14px}.card.bk{hyphens:auto}
+@media(max-width:640px){article section .lg{grid-template-columns:minmax(0,1fr)}.kn .btn{flex:1 1 100%}}
+.card.bk img[src*="zeichnung"]{object-fit:cover;padding:0}
