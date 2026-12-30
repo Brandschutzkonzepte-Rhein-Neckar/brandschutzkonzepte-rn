@@ -1,0 +1,46 @@
+from vh import *;import pymupdf,numpy as np
+from PIL import Image
+R=[]
+def ck(n,ok,i=''): R.append(bool(ok));print('OK  ' if ok else 'FEHL',n,('· '+str(i)) if i!='' else '',flush=True)
+def im(b,dpi=100,i=0): q=pymupdf.open(stream=b)[i].get_pixmap(dpi=dpi);return np.asarray(Image.frombytes('RGB',(q.width,q.height),q.samples)).astype(int)
+async def main():
+  async with async_playwright() as p:
+    b,c=await start(p);e=[];pg=await opn(c,e);await ed(pg);await neu(pg)
+    ge=lambda:pg.query_selector('.vbcv')
+    async def geo(W=420,H=297): bx=await (await ge()).bounding_box();s=min((bx['width']-24)/W,(bx['height']-24)/H);return lambda x,y:(bx['x']+(bx['width']-W*s)/2+x*s,bx['y']+(bx['height']-H*s)/2+y*s)
+    fertig=lambda:pg.wait_for_function("!document.getElementById('vbd').open",timeout=30000)
+    bereit=lambda:pg.wait_for_function("!document.getElementById('vbT').textContent.includes('wird')",timeout=60000)
+    # 1 Kalibrierung mit bekannter Strecke
+    await lade(pg,P+'EG.pdf','.vbg');await bereit();await pg.click('[name=m][value=z]');a=await geo();await pg.mouse.click(*a(98.2,235));await pg.mouse.click(*a(141.8,235));await pg.fill('#vbL','4,37');await pg.wait_for_timeout(200);t=await pg.inner_text('#vbZ');ck('Messen: Punkte rasten an Linien ein, Ergebnis nahe 1:100, Rundung nur auf Klick','1:100 verwenden' in t and await pg.is_disabled('#vbI'),t.replace('\n',' '));await pg.click('[data-mg="100"]');ck('… nach Auswahl frei',not await pg.is_disabled('#vbI'))
+    # 2 ausdrücklich umrechnen auf 1:200
+    await pg.click('text=laut Plantext');await pg.select_option('#vbK','200');await pg.wait_for_timeout(100);await pg.click('#vbI');await fertig();v=await run(pg,"()=>[pSc(page_()),page_().vb.k,page_().vb.m]");ck('Umrechnen auf 1:200: Größe 50 %, Seite 1:200, Original 1:100 vermerkt',v==[200,.5,100],v)
+    await run(pg,"async()=>{const v=page_().vb,X=x=>v.x+(x-v.cut[0])*v.k,Y=y=>v.y+(y-v.cut[1])*v.k;page_().shapes.push({id:'d1',t:'dim',pts:[[X(98.1),Y(240)],[X(141.8),Y(240)],[X(120),Y(246)]]});commit();return 1}");ck('Bemaßung im umgerechneten Plan weiter 4,37 m',await run(pg,"()=>pageSVG(doc_(),page_(),null,'vb').includes('4,37')"));x=await ex(pg);g=pymupdf.open(stream=x)[0];ck('Export 1:200 mit Vektoren',len(g.get_drawings())>7000 and not g.get_images())
+    # 3 Zeichnung später umrechnen (vorhandene Funktion) nimmt Hintergrund mit
+    await run(pg,"()=>{reScale(100);return 1}");v=await run(pg,"()=>[pSc(page_()),page_().vb.k,pageSVG(doc_(),page_(),null,'vb').includes('4,37')]");ck('„Zeichnung umrechnen“ skaliert Hintergrund und Bemaßung gemeinsam',v[0]==100 and abs(v[1]-1)<1e-9 and v[2],v)
+    # 4 später festlegen -> Export gesperrt
+    await neu(pg,id='t2');await lade(pg,P+'UG.pdf','.vbg');await bereit();w=await pg.is_visible('#vbW');z=await pg.is_checked('[name=z][value=neu]');ck('UG (A2) in A3-Zeichnung: neue Zeichnung in A2 vorgeschlagen',z and not w);await pg.check('[name=z][value=seite]');await pg.wait_for_timeout(100);ck('… in A3 gewählt: Warnung, dass es nicht passt',await pg.is_visible('#vbW'),(await pg.inner_text('#vbW'))[:110]);await pg.check('[name=z][value=neu]');await pg.click('[name=m][value=s]');await pg.click('#vbI');await fertig();x=await ex(pg);ck('Maßstab „später“: PDF gesperrt, Schriftfeld „nicht gesetzt“',x is None and await run(pg,"()=>scLab(page_(),doc_())")=='nicht gesetzt',await run(pg,"()=>{const t=dlg.innerText;dlg.close();return t.slice(0,80)}"))
+    # 5 mehrere Seiten derselben Datei in eine Zeichnung, gemeinsamer Export
+    await neu(pg,id='t3',fmt='A2')
+    for s in(0,6): await lade(pg,P+'RW.pdf','.pdfp');await pg.click(f'[data-ps="{s}"]');await pg.wait_for_selector('.vbg');await bereit();await pg.check('[name=z][value=%s]'%('hier' if s==0 else 'seite'));await pg.fill('#vbE','200');await pg.uncheck('#vbRa');await pg.click('#vbI');await fertig()
+    x=await ex(pg);X=pymupdf.open(stream=x);O=pymupdf.open(P+'RW.pdf');d=[]
+    for i,s in((0,0),(1,6)): q=O[s].get_pixmap(dpi=100);A=np.asarray(Image.frombytes('RGB',(q.width,q.height),q.samples)).astype(int);B=im(x,100,i);h,w=min(A.shape[0],B.shape[0]),min(A.shape[1],B.shape[1]);d.append(round((np.abs(A[:h,:w]-B[:h,:w]).max(2)>60).mean()*100,4))
+    ck('Zwei Seiten einer Datei (90° und 270° gedreht) in einer Zeichnung, je Seite richtig',len(X)==2 and max(d)<.02,d)
+    a0=[(255-im(x,60,i)).mean() for i in(0,1)];await run(pg,"()=>{doc_().pages[0].vb.op=.3;doc_().pages[1].vb.op=.8;commit();return 1}");y=await ex(pg);a1=[(255-im(y,60,i)).mean() for i in(0,1)];q=[a1[i]/a0[i] for i in(0,1)];ck('Unterschiedliche Deckkraft je Seite (30 % / 80 %) bleibt getrennt',abs(q[0]-.3)<.03 and abs(q[1]-.8)<.03,[round(v,2) for v in q]);await run(pg,"()=>{doc_().pages.forEach(p=>p.vb.op=1);commit();return 1}")
+    # 6 Ebenen im Allplan-Plan
+    await lade(pg,P+'BP.pdf','.vbg');await bereit();await pg.click('text=laut Plantext');await pg.check('[name=z][value=neu]');await pg.click('#vbIb');await pg.wait_for_selector('#vcR');await pg.wait_for_timeout(1500);T=await pg.inner_text('#vcR');n=T.count('\n');await pg.click('.vce:has-text("Möblierung") [data-tg^=E]') if 'Möblierung' in T else None;await pg.wait_for_timeout(2500);await pg.screenshot(path='l1.png');await pg.click('#vcO');v=await run(pg,"()=>page_().vb.c");ck('PDF-Ebene gezielt ausgeblendet',v.get('leb')==['Möblierung'],v)
+    # 7 Bereich ausblenden + entfernen, Verwerfen
+    await run(pg,"()=>{edId='t1';edPi=0;edRender(true);return 1}");await pg.click('[data-act=vbclean]');await pg.wait_for_selector('#vcW');await pg.wait_for_timeout(800);a=await geo();await pg.click('#vcW [data-w=ber]');await pg.mouse.move(*a(335,15));await pg.mouse.down();await pg.mouse.move(*a(418,80),steps=5);await pg.mouse.up();await pg.wait_for_timeout(1500);t=await pg.inner_text('#vcR');ck('Bereich „Legende“ ausgeblendet','Bereich 1' in t and 'ausgeblendet' in t,t[t.rindex('Ausgeblendetes'):][:90].replace('\n',' '));await pg.click('#vcX');ck('Abbrechen mit Änderungen fragt nach',await pg.evaluate("document.getElementById('vbd').open"));await pg.click('#vcX');ck('… zweites Abbrechen verwirft',await run(pg,"()=>!$('vbd').open&&!page_().vb.c.ber"))
+    # 8 Deckkraft, Ausblenden, Raster-PDF
+    await run(pg,"()=>{page_().vb.op=.4;commit();return 1}");x=await ex(pg,all=False);r=await ex(pg,'ras',False);A,B=im(x),im(r);h,w=min(A.shape[0],B.shape[0]),min(A.shape[1],B.shape[1]);D=np.abs(A[:h,:w]-B[:h,:w]).mean();ck('Deckkraft 40 % im Vektor- und Raster-PDF gleich',D<4 and pymupdf.open(stream=r)[0].get_images() and not pymupdf.open(stream=x)[0].get_images(),'mittlere Abweichung %.2f'%D)
+    await pg.wait_for_timeout(300);await pg.click('[data-lv=VB]');x=await ex(pg,all=False);ck('Ebene ausgeblendet: Hintergrund fehlt im PDF',len(pymupdf.open(stream=x)[0].get_drawings())<200);await pg.click('[data-lv=VB]')
+    # 9 DXF auf Seite mit Hintergrund und anderem Maßstab
+    await run(pg,"()=>{page_().shapes=[];setSc(page_(),200);commit();return 1}");await pg.set_input_files('#dxf-file','/tmp/test.dxf');await pg.wait_for_timeout(1500);await pg.click('[data-act=dxfok]');await pg.wait_for_timeout(300);ck('DXF-Import mit anderem Maßstab wird auch bei PDF-Hintergrund abgefangen','Maßstab passt nicht' in await pg.inner_text('#dlg'));await run(pg,"()=>{dlg.close();edDxf=null;edRender(true);return 1}")
+    # 10 Raum füllen auf Vektor-Hintergrund
+    await run(pg,"async()=>{await fillRoom(...(()=>{const v=page_().vb;return[v.x+(110-v.cut[0])*v.k,v.y+(232-v.cut[1])*v.k]})());return 1}");await pg.wait_for_timeout(500);v=await run(pg,"()=>page_().shapes.filter(s=>s.t=='area').map(s=>{const b=selBox(s),v=page_().vb;return[b.w/v.k,b.h/v.k]})");ck('Raum füllen erkennt Raum im PDF-Plan (4,37 × 3,75 m)',len(v)==1 and abs(v[0][0]-43.7)<1.2 and abs(v[0][1]-37.5)<1.2,v)
+    # 11 Original fehlt / verändert
+    i=await run(pg,"()=>page_().vb.id");alt=FILES.pop(i);await pg.wait_for_timeout(700);await pg.close();pg=await opn(c,e);await ed(pg);await run(pg,"()=>{edA='';edId='t1';edPi=0;edRender(true);return 1}");await pg.wait_for_timeout(2500);t=await pg.evaluate("document.querySelector('#L-vb').textContent");x=await ex(pg,all=False);f=await pg.inner_text('#dlg');ck('Original fehlt: sichtbar gemeldet, kein PDF ohne Hintergrund','nicht verfügbar' in t and x is None and 'konnte nicht geladen' in f,t+' | '+f.replace('\n',' ')[:130]);await pg.screenshot(path='l2.png');await run(pg,"()=>{dlg.close();return 1}")
+    FILES[i]=alt[:-1]+b'\n ';await pg.close();pg=await opn(c,e);await ed(pg);await run(pg,"()=>{edA='';edId='t1';edPi=0;edRender(true);return 1}");await pg.wait_for_timeout(2500);ck('Original verändert: Prüfsumme schlägt an','verändert' in await pg.evaluate("document.querySelector('#L-vb').textContent"));FILES[i]=alt
+    # 12 alter Bildimport
+    await pg.close();pg=await opn(c,e);await ed(pg);await neu(pg,id='t9');await lade(pg,P+'EG.pdf','.vbg');await bereit();await pg.click('#vbB');await pg.wait_for_selector('#pclOk',timeout=20000);await pg.click('#pclAll');await pg.wait_for_timeout(5000);v=await run(pg,"()=>[!!page_().img,!!page_().bg,!!page_().vb]");ck('„Als Bild importieren“ nutzt den bisherigen Weg',v==[True,True,False],v)
+    ck('Keine JavaScript-Fehler',not e,e[:3]);await b.close();print(sum(R),'von',len(R))
+asyncio.run(main())
