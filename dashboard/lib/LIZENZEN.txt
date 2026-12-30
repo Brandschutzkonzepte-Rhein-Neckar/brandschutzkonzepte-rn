@@ -1,0 +1,7 @@
+tesseract.js 5.1.1, tesseract.js-core 5.1.1 (Apache-2.0), Sprachdaten deu (tessdata, Apache-2.0)
+pdf.js 3.11.174, Mozilla (Apache-2.0)
+Sicherheitszeichen (zeichen.js): Vektorgrafiken nach DIN EN ISO 7010 von Wikimedia Commons (File:ISO_7010_*.svg), gemeinfrei bzw. CC0; Dateien aus @iso-safety-signs/assets 2.0.0 (MIT, Karl Norling)
+jsPDF 4.2.1 (dashboard/lib/jspdf/jspdf.umd.min.js), MIT, James Hall / yWorks GmbH – Lizenz: jspdf/LICENSE-jspdf.txt; Quelle npm "jspdf@4.2.1"
+svg2pdf.js 2.10.0 (dashboard/lib/jspdf/svg2pdf.umd.min.js), MIT, yWorks GmbH – enthält cssesc, svgpath, specificity (je MIT); Lizenz: jspdf/LICENSE-svg2pdf.txt; Quelle npm "svg2pdf.js@2.10.0"
+Liberation Sans 2.1.5 Regular und Bold (dashboard/lib/fonts/), SIL Open Font License 1.1, Red Hat Inc. / Google – Lizenz: fonts/LICENSE-LiberationSans-OFL.txt. Einbettung in PDF-Dokumente ist nach OFL erlaubt.
+pdf-lib 1.17.1 (dashboard/lib/pdf/pdf-lib.min.js), MIT, Andrew Dillon – Lizenz: pdf/LICENSE-pdf-lib.txt; Quelle npm "pdf-lib@1.17.1"
