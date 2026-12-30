@@ -3,7 +3,7 @@ async def main():
   async with async_playwright() as p:
     b,c=await start(p);e=[];pg=await opn(c,e);await ed(pg)
     async def setz(o):
-      await pg.fill('[data-dm=objort]',o);await pg.keyboard.press('Tab');await pg.wait_for_timeout(900);t=await pg.inner_text('#ed-prp');i=t.find('Anforderungen am Ort');print('>>',o,'\n',t[i:t.find('Prüfhinweise')].replace('\n\n','\n')[:1100],flush=True)
+      await pg.click('[data-tab=brand]');await pg.fill('[data-dm=objort]',o);await pg.keyboard.press('Tab');await pg.wait_for_timeout(900);t=await pg.inner_text('#ed-prp');i=t.find('Anforderungen am Ort');print('>>',o,'\n',t[i:t.find('Prüfhinweise')].replace('\n\n','\n')[:1100],flush=True)
       print('   lmin',await run(pg,"()=>lmin(doc_())"),await run(pg,"()=>{const w=page_().shapes.filter(s=>s.t=='wall');return[Math.min(...w.filter(s=>s.aw).map(s=>wandSw(s,doc_()))),Math.min(...w.filter(s=>!s.aw).map(s=>wandSw(s,doc_())))]}"))
     for f,s,ty in (('FW',8,'fwp'),('RW',16,'frp')):
       i='an'+f;await neu(pg,typ=ty,id=i,fmt='A3');await pg.set_input_files('#pl-file',f'/tmp/kv/2015-08 {f}-Pläne.pdf');await pg.wait_for_selector(f'[data-ps="{s-1}"]',timeout=60000);await pg.click(f'[data-ps="{s-1}"]');await pg.wait_for_selector('#agE .vbi',timeout=60000)
@@ -18,6 +18,6 @@ async def main():
           if o in('Heidelberg','Bensheim','67227 Frankenthal'):
             x=await ex(pg);pymupdf.open(stream=x)[0].get_pixmap(dpi=80).save('an_'+o[-6:]+'.png')
         await setz('69412 Eberbach')
-        await pg.eval_on_selector('#ed-prp','e=>{const h=[...e.querySelectorAll("h4")].find(x=>x.textContent=="Anforderungen am Ort");h.scrollIntoView()}');await pg.wait_for_timeout(300);await pg.screenshot(path='an_panel.png')
+        await pg.eval_on_selector('#ed-prp','e=>{const h=[...e.querySelectorAll("summary")].find(x=>x.textContent.startsWith("Anforderungen am Ort"));h.scrollIntoView()}');await pg.wait_for_timeout(300);await pg.screenshot(path='an_panel.png')
     print(e);await b.close()
 asyncio.run(main())

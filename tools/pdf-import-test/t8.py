@@ -25,7 +25,7 @@ async def lauf(p,name,**kw):
     await pg.set_input_files('#pl-file',P+'EG.pdf');await pg.wait_for_selector('#vbd .vbg',timeout=60000);await pg.wait_for_selector('#vbT:has-text("gleich wie im Original")',timeout=60000);await tap('text=laut Plantext');await pg.wait_for_timeout(200);await pg.screenshot(path=f'/tmp/vi/tu_{name}_4.png')
     await tap('#vbIb');await pg.wait_for_selector('#vcR',timeout=30000);await pg.wait_for_timeout(1500);await tap('[data-tg="F#00a851"]');await tap('[data-tg="F#f50000"]');await pg.wait_for_timeout(1500);await pg.screenshot(path=f'/tmp/vi/tu_{name}_5.png');await tap('#vcO');await pg.wait_for_timeout(2500);await pg.screenshot(path=f'/tmp/vi/tu_{name}_6.png')
     async def export():
-      await tap('[data-tab=exp]');await pg.wait_for_timeout(200);await pg.screenshot(path=f'/tmp/vi/tu_{name}_6b.png');await tap('#ed-bar [data-act=pdf]')
+      await tap('[data-tab=ausg]');await pg.wait_for_timeout(200);await pg.screenshot(path=f'/tmp/vi/tu_{name}_6b.png');await tap('#ed-bar [data-act=pdf]')
       await pg.wait_for_selector('#pxf');await pg.wait_for_timeout(300);await pg.screenshot(path=f'/tmp/vi/tu_{name}_7.png')
       async with pg.expect_download(timeout=60000) as d: await tap('#pxf button.k')
       f=f'/tmp/vi/tu_{name}.pdf';await (await d.value).save_as(f);return pymupdf.open(f),(await d.value).suggested_filename
