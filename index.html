@@ -644,31 +644,18 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 .hx .pill{background:#fff;border-color:var(--line);color:var(--tx);box-shadow:0 8px 20px -14px #0004}
 .hx h1{font-size:clamp(40px,5vw,78px);line-height:1.02;letter-spacing:-.035em;max-width:13.5ch;margin:0;color:var(--ink)}
 .hx h1 em.kw{line-height:1;font-size:1.08em}
-.hx-row{position:relative;height:clamp(280px,31vw,520px);margin-top:clamp(10px,2vw,30px)}
-.ho{position:absolute;left:var(--l);top:var(--t);width:var(--w);transform:rotate(var(--r));animation:hxf 7s ease-in-out infinite;animation-delay:calc(var(--d) * -1);filter:drop-shadow(0 30px 30px #0000002a)}
-.ho img{display:block;width:100%;height:auto}
-.ho-far-l,.ho-far-r{filter:blur(3px) drop-shadow(0 20px 20px #0000001f);opacity:.75}
-.ho-c{z-index:2;animation-duration:9s}
-.ho .hbg{position:static;background:none}.ho .hmodel{position:relative!important;width:100%!important;max-width:none!important;margin:0!important;right:auto!important;top:auto!important;filter:none}
-@keyframes hxf{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-14px) rotate(calc(var(--r) + 1.5deg))}}
-@media(prefers-reduced-motion:reduce){.ho{animation:none}}
-.hx-bot{display:grid;grid-template-columns:1fr minmax(0,520px) 1fr;align-items:end;gap:20px;margin-top:clamp(6px,1.5vw,20px)}
-.hx-cta{text-align:center;display:grid;gap:16px;justify-items:center}.hx-cta p{margin:0;color:var(--mut);font-size:clamp(15.5px,1.2vw,17.5px);max-width:470px}
-.hx-side{margin:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx);line-height:1.5}.hx-side.r{text-align:right}
-.hx .ctas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-@media(max-width:900px){.hx-row{height:62vw}.ho-far-l,.ho-far-r{display:none}.ho-l{--l:-4%!important;--w:24%!important}.ho-r{--l:80%!important;--w:24%!important}.ho-ml{--l:6%!important;--w:26%!important;--t:40%!important}.ho-mr{--l:68%!important;--w:26%!important;--t:40%!important}.ho-c{--l:26%!important;--w:48%!important}.hx-bot{grid-template-columns:1fr}.hx-side{display:none}}
+.hx-img{display:block;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none}
+.hx-cta p{margin:0;color:var(--mut);font-size:clamp(15.5px,1.2vw,17.5px);max-width:430px}.hx-cta{display:grid;gap:22px}
+.hx .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hx-sides{display:flex;flex-wrap:wrap;gap:12px 32px}.hx-side{margin:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx);line-height:1.5}
+/* Breit: Text links in der freien Fläche der Zeichnung, Gebäude rechts */
+@media(min-width:901px){.hx{display:grid;align-content:center;min-height:min(100svh,900px)}.hx-z{display:block;white-space:nowrap}
+.hx-top,.hx-bot{position:relative;z-index:1;width:100%}.hx-top{align-items:flex-start;text-align:left}.hx h1{font-size:clamp(46px,5vw,76px);max-width:9.5ch}
+.hx-img{position:absolute;z-index:0;bottom:clamp(20px,3vw,44px);right:max(0px,calc(50vw - 770px));width:min(74vw,1160px)}
+.hx-bot{margin-top:26px}.hx-cta{justify-items:start}.hx-sides{margin-top:36px}}
+/* Schmal: untereinander, Zeichnung etwas größer als der Bildschirm */
+@media(max-width:900px){.hx-img{width:116%;max-width:none;margin:22px 0 26px -14%}.hx-cta{text-align:center;justify-items:center}.hx .ctas{justify-content:center}.hx-sides{display:none}}
 
-/* Hero-Karussell */
-.hx-row{height:clamp(200px,19vw,310px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.hx-row.drag{cursor:grabbing}
-.hx-track{position:absolute;inset:0}
-.ho{position:absolute;left:50%;top:50%;width:var(--hw,clamp(130px,13vw,220px));margin-left:calc(var(--hw,clamp(130px,13vw,220px)) / -2);will-change:transform,filter;animation:none;filter:drop-shadow(0 28px 28px #00000026);transform-origin:50% 50%}
-.ho>img,.ho .hmodel>img:first-child{display:block;width:100%;height:auto;transform:translateY(-50%);pointer-events:none;-webkit-user-drag:none}
-.ho .hbg{position:static!important;background:none!important;transform:translateY(-50%)}
-.ho .hbg::before,.ho .hbg::after{content:none!important}
-.ho .hmodel{position:relative!important;width:100%!important;max-width:none!important;margin:0!important;inset:auto!important;filter:none!important}
-.ho .hmodel>img:first-child{transform:none;position:static!important;object-fit:fill!important;filter:none!important;opacity:1!important;height:auto!important}
-.ho .hmodel .nz{pointer-events:none}
 /* Smartphone: Porträt über dem Text */
 @media(max-width:600px){.ex2{grid-template-columns:minmax(0,1fr)}.ex2-img{justify-self:stretch;max-width:none;aspect-ratio:1/1}.ex2-img img{object-position:50% 12%}.ex2-tx{max-width:none}}
 </style></head>
@@ -690,13 +677,12 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 <section class="hx lt" id="top" aria-label="Einleitung">
  <div class="in hx-top">
   <a class="pill rv" href="#finder"><b>Neu</b> Brandschutzfinder ausprobieren <span aria-hidden="true">→</span></a>
-  <h1 class="split">Sicherheit ist kein Zufall. Sie ist <em class="kw">planbar</em>.</h1>
+  <h1 class="split">Sicherheit ist kein Zufall. <span class="hx-z">Sie ist <em class="kw">planbar</em>.</span></h1>
  </div>
- <div class="hx-row" id="hxRow" aria-label="Bilder unserer Leistungen – zum Durchblättern wischen oder ziehen" role="region"><div class="hx-track" id="hxTrack"><div class="ho" data-r="0"><div class="hbg"><div class="hmodel"><img src="img/hero-model.webp" alt="" fetchpriority="high"><img class="nz nr" src="img/neon-r-off.webp" alt="" style="left:21.667%;top:36.802%;width:42.222%"><img class="nz ng" src="img/neon-g-off.webp" alt="" style="left:76.111%;top:43.147%;width:7.778%"></div></div></div><div class="ho" data-r="-5"><img src="img/hx-notausgang.webp" alt="Beleuchtetes Rettungszeichen Notausgang" draggable="false"></div><div class="ho" data-r="5"><img src="img/hx-feuerwehrplan.webp" alt="Feuerwehrplan im Planhalter" draggable="false"></div><div class="ho" data-r="-4"><img src="img/hx-bauplan.webp" alt="Grundriss mit Fluchtwegen" draggable="false"></div><div class="ho" data-r="4"><img src="img/hx-t30.webp" alt="Brandschutztür T30" draggable="false"></div><div class="ho" data-r="-6"><img src="img/hx-handmelder.webp" alt="Handfeuermelder" draggable="false"></div><div class="ho" data-r="6"><img src="img/hx-ordner.webp" alt="Brandschutzordnung mit Prüfliste" draggable="false"></div></div></div>
+ <img class="hx-img" src="img/hero-gebaeude.webp" srcset="img/hero-gebaeude-960.webp 960w, img/hero-gebaeude.webp 1774w" sizes="(max-width:900px) 116vw, (max-width:1567px) 74vw, 1160px" width="1774" height="887" alt="Architekturzeichnung eines dreigeschossigen Gebäudes mit orange hervorgehobenem Treppenraum als Rettungsweg" fetchpriority="high" draggable="false">
  <div class="in hx-bot">
-  <p class="hx-side">Sachverständiger mit<br>16 Jahren Erfahrung</p>
   <div class="hx-cta"><p class="rv">Von der Planung bis zum sicheren Betrieb: Konzepte, Gutachten und Pläne aus einer Hand. Persönlich betreut und regional erreichbar.</p><div class="ctas rv"><a class="btn o" href="#kontakt">Projekt anfragen <svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></a><a class="btn" href="#leistungen">Leistungen entdecken</a></div></div>
-  <p class="hx-side r">Regional für<br>Rhein-Neckar &amp; Pfalz</p>
+  <div class="hx-sides"><p class="hx-side">Sachverständiger mit<br>16 Jahren Erfahrung</p><p class="hx-side">Regional für<br>Rhein-Neckar &amp; Pfalz</p></div>
  </div>
 </section>
 
@@ -1287,10 +1273,10 @@ function initNav(){
  addEventListener('keydown',e=>{if(e.key==='Escape'&&mn.classList.contains('op'))open(false)});
  mn.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...mn.querySelectorAll('a,button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
  const links=[...document.querySelectorAll('nav.nv a[href^="#"]')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
- const img=document.querySelector('.hbg .hmodel');let tick=false;
+ let tick=false;
  const top=$('top');const onS=()=>{tick=false;const y=scrollY;hd.classList.toggle('sc',y>20);hd.classList.toggle('ondark',!top.classList.contains('lt')&&y<top.offsetHeight-70);
   let act=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)act=i});links.forEach((a,i)=>{a.classList.toggle('act',i===act);a.toggleAttribute('aria-current',i===act)});
-  if(!RM&&y<innerHeight*1.4)img.style.transform=`translate3d(0,${y*.08}px,0)`;trackProgress()};
+  trackProgress()};
  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onS)}},{passive:true});addEventListener('resize',onS);onS();
 }
 function initReveal(){
@@ -1314,19 +1300,5 @@ function initAsk(){if(!$('ask'))return;const f=$('ask');let anl='';f.querySelect
  f.onsubmit=e=>{e.preventDefault();const t=$('askt').value.trim();if(anl){DV.anlass=anl;}const msg=[anl?'Anlass: '+anl:'',t].filter(Boolean).join('\n');if(msg)$('f-msg').value=msg;const map={Neubau:['k','fb'],Umbau:['k','fb'],'Bestehendes Gebäude':['g','gb'],Brandschau:['bs','g']};prefill(map[anl]||[])}}
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+planSVG().match(/<defs>[\s\S]*?<\/defs>/)[0]+'</svg>');renderLC();renderTabs();renderPlan();setInfo();renderFinder();renderBento();renderExpert();renderPr();renderFaq();renderForm();renderContact();initNav();initReveal();initZoom();initHeroSteps();
 
-/* Hero-Karussell: läuft automatisch, lässt sich ziehen/wischen */
-(()=>{const row=document.getElementById('hxRow'),tr=document.getElementById('hxTrack');if(!row||!tr)return;const items=[...tr.children];if(!items.length)return;
- const RMq=matchMedia('(prefers-reduced-motion: reduce)').matches;let off=0,vel=0,drag=null,last=performance.now(),hover=false,vis=true;
- const sp=()=>Math.max(150,Math.min(290,row.clientWidth*.19));
- new IntersectionObserver(es=>{vis=es[0].isIntersecting},{threshold:0}).observe(row);
- const place=()=>{const W=row.clientWidth,S=sp(),N=items.length,T=S*N,cx=W/2;items.forEach((el,i)=>{let x=((i*S+off)%T+T)%T;if(x>T/2)x-=T;const d=Math.abs(x)/(W*.5),sc=Math.max(.55,1.18-d*.55),bl=Math.max(0,(d-.62)*6),op=Math.max(0,Math.min(1,1.35-d*.55)),ty=Math.min(1,d)*(i%2?-18:22),r=+el.dataset.r||0;
-   el.style.transform=`translate3d(${x.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${(r*(.4+d)).toFixed(2)}deg)`;el.style.filter=`blur(${bl.toFixed(2)}px) drop-shadow(0 28px 28px #00000026)`;el.style.opacity=op.toFixed(2);el.style.zIndex=String(100-Math.round(d*50))})};
- const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(vis){if(!drag){if(Math.abs(vel)>1){off+=vel*dt;vel*=Math.pow(.05,dt)}else{vel=0;if(!RMq)off-=(hover?12:38)*dt}}place()}requestAnimationFrame(tick)};
- row.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,o:off,t:performance.now(),lx:e.clientX};row.classList.add('drag');row.setPointerCapture(e.pointerId);vel=0});
- row.addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-drag.lx;off=drag.o+(e.clientX-drag.x);const dt=Math.max(1,now-drag.t)/1000;vel=dx/dt*.9;drag.lx=e.clientX;drag.t=now});
- const up=()=>{if(!drag)return;drag=null;row.classList.remove('drag');vel=Math.max(-2600,Math.min(2600,vel))};row.addEventListener('pointerup',up);row.addEventListener('pointercancel',up);
- row.addEventListener('pointerenter',()=>hover=true);row.addEventListener('pointerleave',()=>hover=false);
- row.tabIndex=0;row.addEventListener('keydown',e=>{if(e.key=='ArrowLeft'){vel=600}if(e.key=='ArrowRight'){vel=-600}});
- place();requestAnimationFrame(tick)})();
 </script>
 </body></html>
