@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   if (name.length < 2 || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(mail) || !text) return res.status(400).json({ error: 'fields' });
   const saved = fetch(SB_URL + '/rest/v1/anfragen', {
     method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ name, email: mail, firma: line(b.firma, 200) || null, telefon: line(b.telefon, 60) || null, leistung: line(b.leistung, 300) || null, nachricht: text.slice(0, 5000), quelle: line(b.quelle, 60) || 'Webseite' })
+    body: JSON.stringify({ name, email: mail, firma: line(b.firma, 200) || null, ort: line(b.ort, 200) || null, telefon: line(b.telefon, 60) || null, leistung: line(b.leistung, 300) || null, nachricht: text.slice(0, 5000), quelle: line(b.quelle, 60) || 'Webseite' })
   }).then(r => r.ok).catch(e => { console.error('Supabase fehlgeschlagen', e.message); return false; });
   if (!process.env.SMTP_PASS) { if (await saved) return res.status(200).json({ ok: true }); console.error('SMTP_PASS fehlt'); return res.status(503).json({ error: 'config' }); }
 
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       secure: process.env.SMTP_SECURE !== 'false', auth: { user: process.env.SMTP_USER || TO, pass: process.env.SMTP_PASS },
       connectionTimeout: 8000, socketTimeout: 8000
     });
-    await t.sendMail({ from: { name: 'Webseite Brandschutzkonzepte', address: TO }, to: TO, replyTo: { name, address: mail }, subject: `Projektanfrage: ${name}`, text });
+    await t.sendMail({ from: { name: 'Webseite Brandschutzkonzepte', address: TO }, to: TO, replyTo: { name, address: mail }, subject: b.typ === 'partner' ? `Partneranfrage: ${line(b.firma, 200) || name}` : `Projektanfrage: ${name}`, text });
     await saved;
     return res.status(200).json({ ok: true });
   } catch (e) { console.error('Mailversand fehlgeschlagen', e.code || e.message); if (await saved) return res.status(200).json({ ok: true }); return res.status(502).json({ error: 'send' }); }
