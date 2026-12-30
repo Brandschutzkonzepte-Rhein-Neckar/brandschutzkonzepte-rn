@@ -26,3 +26,6 @@ footer{background:var(--dk);color:#a5a39d;margin-top:clamp(64px,8vw,112px);font-
 @media(max-width:760px){header nav a:not([href="/ratgeber"]):not([href="/rechner"]){display:none}header nav a{padding:10px 8px}header .in{gap:8px}}@media(max-width:480px){header .btn.k{display:none}}
 @media(max-width:640px){table{font-size:15px}tbody th{min-width:0}.cards,.rl .cards{grid-template-columns:minmax(0,1fr)}th,td{padding:10px 10px;hyphens:auto}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .ah figure{margin:0}
+
+header .lo{display:flex;align-items:center;gap:12px;flex:none;color:var(--ink);text-decoration:none;font-size:17px;font-weight:500;line-height:1.1}.lo small{display:block;color:var(--mut);font-size:14px;font-weight:300;margin-top:2px}
+@media(max-width:1060px){header nav a:not([href="/ratgeber"]):not([href="/rechner"]){display:none}}@media(max-width:480px){header .lo{font-size:14px;gap:8px}.lo small{font-size:13px}header img{height:38px}header nav{gap:0}header nav a{padding:10px 6px;font-size:14px}}@media(max-width:359px){header nav a[href="/rechner"]{display:none!important}}

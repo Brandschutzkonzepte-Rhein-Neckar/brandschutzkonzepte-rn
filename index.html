@@ -53,8 +53,8 @@ nav.nv a:hover::after,nav.nv a.act::after{transform:scaleX(1)}nav.nv a.act{color
 #mnav .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
 #mnav a.l{font-size:30px;font-weight:300;text-decoration:none;color:var(--ink);padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 #mnav a.l span{color:var(--or);font-size:14px}
-@media(max-width:1100px){nav.nv{display:none}#mbtn{display:inline-grid}.hcta{margin-left:auto}}
-@media(max-width:560px){.hcta .btn{display:none}.logo small{display:none}}
+@media(max-width:1240px){nav.nv{display:none}#mbtn{display:inline-grid}.hcta{margin-left:auto}}
+@media(max-width:560px){.hcta .btn{display:none}}
 /* Hero */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:stretch;padding-top:clamp(20px,3vw,40px)}
 .hero .tx{display:flex;flex-direction:column;justify-content:center;gap:28px;padding-block:20px}
@@ -672,12 +672,12 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header id="hd"><div class="in">
-<a class="logo" href="#top" aria-label="Brandschutzkonzepte Rhein-Neckar – zur Startseite"><img src="logo.png" alt="Brandschutzkonzepte Rhein-Neckar"></a>
+<a class="logo" href="#top" aria-label="Brandschutzkonzepte Rhein-Neckar – zur Startseite"><img src="logo.png" alt="Brandschutzkonzepte Rhein-Neckar"><span>Brandschutzkonzepte<small>Rhein-Neckar</small></span></a>
 <nav class="nv" aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#experte">Über uns</a><a href="#referenzen">Referenzen</a><a href="#ablauf">Ablauf</a><a href="#branchen">Branchen</a><a href="/rechner">Rechner</a><a href="/ratgeber">Ratgeber</a><a href="#kontakt">Kontakt</a></nav>
 <div class="hcta"><a class="btn k sm" href="#kontakt">Projekt anfragen</a><button class="rb" id="mbtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mnav"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button></div>
 </div></header>
 <div id="mnav" role="dialog" aria-modal="true" aria-label="Menü">
-<div class="top"><a class="logo" href="#top" aria-label="Zur Startseite"><img src="logo.png" alt="Brandschutzkonzepte Rhein-Neckar"></a><button class="rb" id="mclose" aria-label="Menü schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="top"><a class="logo" href="#top" aria-label="Zur Startseite"><img src="logo.png" alt="Brandschutzkonzepte Rhein-Neckar"><span>Brandschutzkonzepte<small>Rhein-Neckar</small></span></a><button class="rb" id="mclose" aria-label="Menü schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <a class="l" href="#leistungen">Leistungen <span>01</span></a><a class="l" href="#experte">Über uns <span>02</span></a><a class="l" href="#referenzen">Referenzen <span>03</span></a><a class="l" href="#ablauf">Ablauf <span>04</span></a><a class="l" href="#branchen">Branchen <span>05</span></a><a class="l" href="/rechner">Preisrechner <span>06</span></a><a class="l" href="/ratgeber">Ratgeber <span>07</span></a><a class="l" href="#kontakt">Kontakt <span>08</span></a>
 <a class="btn o" href="#kontakt" style="margin-top:24px">Projekt anfragen</a>
 </div>
