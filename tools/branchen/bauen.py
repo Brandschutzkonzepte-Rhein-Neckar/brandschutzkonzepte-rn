@@ -19,11 +19,11 @@ def kopf(titel,desc,url,bild,alt,graph):
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{B}{url}"><link rel="icon" href="/logo.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="Brandschutzkonzepte Rhein-Neckar"><meta property="og:title" content="{e(titel)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{B}{url}"><meta property="og:image" content="{B}{bild}"><meta property="og:image:alt" content="{e(alt)}"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/ratgeber/ratgeber.css?v=3"><link rel="stylesheet" href="/branchen/branchen.css?v=2">
+<link rel="stylesheet" href="/ratgeber/ratgeber.css?v=4"><link rel="stylesheet" href="/branchen/branchen.css?v=2">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":[ORG]+graph},ensure_ascii=False,separators=(',',':'))}</script>
 </head><body>
 <a class="sk" href="#main">Zum Inhalt springen</a>
-<header><div class="in"><a class="lo" href="/" aria-label="Brandschutzkonzepte Rhein-Neckar, zur Startseite"><img src="/logo.png" alt="Brandschutzkonzepte Rhein-Neckar"><span>Brandschutzkonzepte<small>Rhein-Neckar</small></span></a><nav aria-label="Hauptnavigation"><a href="/#leistungen">Leistungen</a><a href="/branchen"{' aria-current="page"' if url=='/branchen' else ''}>Branchen</a><a href="/#ablauf">Ablauf</a><a href="/rechner">Rechner</a><a href="/ratgeber">Ratgeber</a><a href="/#kontakt">Kontakt</a></nav><a class="btn k sm" href="/#kontakt">Projekt anfragen</a></div></header>
+<header><div class="in"><a class="lo" href="/" aria-label="Brandschutzkonzepte Rhein-Neckar, zur Startseite"><img src="/logo.png" alt="Brandschutzkonzepte Rhein-Neckar"><span>Brandschutzkonzepte<small>Rhein-Neckar</small></span></a><nav aria-label="Hauptnavigation"><a href="/#leistungen">Leistungen</a><a href="/#experte">Über uns</a><a href="/branchen"{' aria-current="page"' if url=='/branchen' else ''}>Branchen</a><a href="/rechner">Rechner</a><a href="/ratgeber">Ratgeber</a></nav><a class="btn k sm" href="/#kontakt">Projekt anfragen</a></div></header>
 '''
 FUSS='''<footer><div class="in"><span>© 2026 Brandschutzkonzepte Rhein-Neckar</span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/branchen">Branchen</a><a href="/rechner">Preisrechner</a><a href="/ratgeber">Ratgeber</a><a href="/#kontakt">Kontakt</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div></footer>
 </body></html>
