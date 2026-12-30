@@ -11,9 +11,9 @@ alter table sicherung.docs enable row level security;
 alter table sicherung.dateien enable row level security;
 revoke all on schema sicherung from public, anon, authenticated, service_role;
 revoke all on all tables in schema sicherung from public, anon, authenticated, service_role;
-with l as (insert into sicherung.lauf(anlass) values('vor Veröffentlichung 1.1.4') returning id)
+with l as (insert into sicherung.lauf(anlass) values('vor Veröffentlichung 1.2') returning id)
 insert into sicherung.docs select l.id,d.col,d.id,d.data,d.updated_at,d.updated_by::text from public.docs d,l
- where d.col in('plaene','formen','auftraege','pins','maengel','begehungen');
+ where d.col in('plaene','formen','plaene2','formen2','auftraege','pins','maengel','begehungen');
 insert into sicherung.dateien
  select (select max(id) from sicherung.lauf),o.name,(o.metadata->>'size')::bigint,o.metadata->>'mimetype',trim(both '"' from o.metadata->>'eTag'),o.updated_at,
   (select array_agg(d.col||'/'||d.id order by d.col,d.id) from public.docs d where position(o.name in d.data::text)>0)

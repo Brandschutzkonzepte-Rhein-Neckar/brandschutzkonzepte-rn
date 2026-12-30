@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{const b=[];q.on('data',c=>b.push(c)).on('end
  if(q.url.startsWith('/_test')){if(q.method=='POST')mode=JSON.parse(body||'{}');r.writeHead(200,CORS);const o=JSON.stringify({mode,log});if(q.method=='POST')log.length=0;return r.end(o)}
  const up=q.url.startsWith('/auth/v1')?[9999,q.url.slice(8)]:q.url.startsWith('/rest/v1')?[3001,q.url.slice(8)]:null;
  if(!up){r.writeHead(200,{...CORS,'content-type':'application/json'});return r.end(JSON.stringify({signedURL:'/x'}))}
- const wr=q.url.startsWith('/rest/v1/docs')&&q.method=='POST'&&/"formen"|"plaene"/.test(body);if(wr)log.push({n:body.length,cols:[...String(body).matchAll(/"col":"(\w+)"/g)].map(m=>m[1]).join(',')});
+ const wr=q.url.startsWith('/rest/v1/docs')&&q.method=='POST'&&/"(formen|plaene)2?"/.test(body);if(wr)log.push({n:body.length,cols:[...String(body).matchAll(/"col":"(\w+)"/g)].map(m=>m[1]).join(',')});
  const who=(q.headers['x-client-info']||'')+q.headers.origin;
  if(wr&&mode.vorher){return q.socket.destroy()}                       // Verbindung weg, bevor der Server etwas bekommt
  if(wr&&mode.halb){const c=http.request({host:'127.0.0.1',port:up[0],path:up[1],method:'POST',headers:{...q.headers,host:'x'}});c.on('error',()=>{});c.write(body.subarray(0,body.length>>1));setTimeout(()=>{c.destroy();q.socket.destroy()},150);return} // Abbruch mitten in der Übertragung

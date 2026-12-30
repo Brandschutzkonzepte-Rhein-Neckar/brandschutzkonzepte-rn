@@ -1062,8 +1062,10 @@ const savePlan=(d,neu)=>{if(!db)return Promise.resolve(false);
    rows.push([(v2?'plaene2/':'plaene/')+d.id,body]);await db.setMany(rows);if(v2)d.v2=1}
   catch(e){if(!neu)toast(e?.code=='quota_exceeded'?'Speicher voll. Die Zeichnung ist noch nicht gespeichert.':'Speichern fehlgeschlagen. Der letzte gespeicherte Stand bleibt erhalten, es wird erneut versucht.');setTimeout(()=>{if(SAVP.get(d.id)===tok)savePlan(d,1)},15000);return false}
   bl.forEach(([id,c])=>{FRM[id]=c;FST[id]=st});d.stand=st;d.folge=folge;MYST.set(st,Date.now());if(PLN.includes(d))LPL=[...LPL.filter(x=>x.id!=d.id),d];(d.pages||[]).forEach(p=>{if(zahl[p.id])p.bloecke=zahl[p.id]});
-  if(d.id==edId)edDirty=Date.now();if(SAVP.get(d.id)===tok)SAVP.delete(d.id);if(neu)toast('Zeichnung gespeichert');return true};
+  if(d.id==edId)edDirty=Date.now();if(SAVP.get(d.id)===tok)SAVP.delete(d.id);if(neu)toast('Zeichnung gespeichert');[3000,12000].forEach(z=>setTimeout(()=>nachSehen(d.id,st),z));return true};
  return qd['plan'+d.id]=(qd['plan'+d.id]||Promise.resolve()).then(run)};
+/* Kurz nach dem Speichern nachsehen: Hat ein zweites Gerät im selben Moment gespeichert und meinen Stand ersetzt, wird gefragt statt still verworfen. */
+const nachSehen=async(id,st)=>{const da=()=>{const d=PLN.find(x=>x.id==id);return d&&d.stand===st&&!SAVP.has(id)?d:null};try{let d=da();if(!d)return;const a=await db.doc((d.v2?'plaene2/':'plaene/')+id).get();d=da();if(d&&a&&!a.hinweis&&a.stand!==st&&!MYST.has(a.stand)&&!(a.folge||[]).includes(st))savePlan(d,1)}catch(e){}};
 addEventListener('beforeunload',e=>{if(SAVP.size)e.preventDefault()});
 /* Zwei Geräte: nie still überschreiben */
 function konflikt(d,akt,tok){if(dlg.open){setTimeout(()=>{if(SAVP.get(d.id)===tok)savePlan(d,1)},4000);return}
@@ -1242,7 +1244,7 @@ const symLaden=J=>{if(!J||J.art!='bkrn-symbole'||J.v!=1||!J.z)return 0;const box
  for(const t of['Feuerwehrplan (DIN 14034-6)','Laufkarte (DIN 14675)','Flächen und Hilfszeichen']){const i=STC.findIndex(x=>x[0]==t);if(i>=0)STC.splice(i,1)}
  STC.splice(3,0,['Feuerwehrplan (DIN 14034-6)',G_.FW],['Laufkarte (DIN 14675)',G_.LK]);if(G_.X.length)STC.push(['Flächen und Hilfszeichen',G_.X]);SYMI.titel=J.titel;SYMI.quelle=J.quelle;SYMI.lizenz=J.lizenz;SYMI.n=n;return n};
 /* In der Datenbank in Teilen, damit einzelne Einträge klein bleiben */
-const symSpeichern=async J=>{const t=JSON.stringify(J),g=180000,T=[];for(let i=0;i<t.length;i+=g)T.push(t.slice(i,i+g));const id='p'+Date.now().toString(36);if(db){const alt=[...(SYMI.ids||[])];for(let i=0;i<T.length;i++)await db.doc(`symbole/${id}_${String(i).padStart(2,'0')}`).set({p:id,i,n:T.length,t:T[i]});for(const x of alt)await db.doc('symbole/'+x).delete().catch(()=>{})}else symLaden(J)};
+const symSpeichern=async J=>{const t=JSON.stringify(J),g=180000,T=[];for(let i=0;i<t.length;i+=g)T.push(t.slice(i,i+g));const id='p'+Date.now().toString(36);if(db){const alt=[...(SYMI.ids||[])];await db.setMany(T.map((t,i)=>[`symbole/${id}_${String(i).padStart(2,'0')}`,{p:id,i,n:T.length,t}]));for(const x of alt)await db.doc('symbole/'+x).delete().catch(()=>{})}else symLaden(J)};
 const symLesen=L=>{const P={};L.forEach(d=>(P[d.p]??=[]).push(d));const f=Object.keys(P).filter(k=>P[k].length==P[k][0].n).sort().pop();SYMI.ids=L.map(d=>d.id);if(!f||SYMI.p==f)return;try{const J=JSON.parse(P[f].sort((a,b)=>a.i-b.i).map(d=>d.t).join(''));if(symLaden(J)){SYMI.p=f;if(view=='ed'){stencils();edRender()}}}catch(e){console.error('Symbolpaket',e)}};
 const symWahl=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{if(f.size>8e6)throw 0;const J=JSON.parse(await f.text());if(J?.art!='bkrn-symbole'||J.v!=1||!Object.keys(J.z||{}).length)throw 0;toast('Symbole werden gespeichert …');await symSpeichern(J);if(!SYMI.n)symLaden(J);stencils();edRender();toast(`${Object.keys(J.z).length} Symbole in der Bibliothek`)}catch(e){console.error(e);toast('Das ist keine gültige Symboldatei oder das Speichern ist fehlgeschlagen.')}};i.click()};
 /* Zeichen aus dem Paket, mit eingetragenen Werten */
