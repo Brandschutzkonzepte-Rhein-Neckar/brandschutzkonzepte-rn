@@ -7,3 +7,7 @@ t2.py  alle Testdateien in Originalgröße, Export gegen Original
 t3.py  Messen, Umrechnen, Ebenen, mehrere Seiten, Fehlerfälle
 t4.py  echte lokale Datenbank (tools/datenbank-test), zwei Geräte, Verhalten der Version 1.1.4
 t5.py  Tablet- und Handybreite (Bilder)
+t6.py  Kundenausgabe gegen Arbeitsstand: was ist wirklich noch in der Datei
+t7.py  Versionsschutz: 1.1.4, Zwischenstand und zuvor veröffentlichter Stand auf derselben lokalen Datenbank
+t8.py  ausgelieferte Testumgebung (tools/testumgebung) mit echten Sicherheitsregeln, Mac- und iPad-Größe
+d2.py + aussen.py  Kundenausgabe aller Testdateien, unabhängig mit MuPDF und Poppler geprüft
