@@ -29,6 +29,16 @@ def vorrendern():
         leer=leer[:m.end()]+'<!--vor-->'+x.strip()+'<!--/vor-->'+leer[m.end():]
     schreib('index.html',leer)
 vorrendern()
+# Kopfzeile und Handy-Menü der Startseite auf alle Unterseiten übernehmen
+x=lies('index.html');i=x.index('<header id="hd">');KOPF=x[i:x.index('<main id="main">')].strip()
+KOPF=KOPF.replace('src="logo.png"','src="/logo.png"').replace('href="#top"','href="/"').replace('href="#branchen"','href="/branchen"').replace('href="#','href="/#')
+for f in [s for s in seiten if s!='index.html']+['404.html']:
+    t=lies(f);u=url(f).rstrip('/');k=KOPF
+    for z in('/branchen','/rechner','/ratgeber'):
+        if u==z or u.startswith(z+'/'):k=k.replace(f'<a href="{z}">',f'<a href="{z}" aria-current="{"page" if u==z else "true"}">',1)
+    t=re.sub(r'<!--kopf-->.*?<!--/kopf-->|<header>.*?</header>',lambda m:'<!--kopf-->'+k+'<!--/kopf-->',t,count=1,flags=re.S);assert '<!--kopf-->' in t,f
+    if '/kopf.css' not in t:t=t.replace('</head>','<link rel="stylesheet" href="/kopf.css?v=1"><script src="/kopf.js?v=1" defer></script></head>',1)
+    schreib(f,t)
 # Vorschaubilder 1200x630 als JPG, weil nicht jeder Dienst WebP anzeigt
 STD={'index.html':'/img/plaene-warm.webp','rechner.html':'/ratgeber/img/flucht-und-rettungsplan-zeichnung.webp','impressum.html':'/img/plaene-warm.webp','datenschutz.html':'/img/plaene-warm.webp'}
 os.makedirs('img/og',exist_ok=True)

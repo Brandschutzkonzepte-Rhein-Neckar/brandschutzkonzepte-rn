@@ -19,7 +19,7 @@ def kopf(titel,desc,url,bild,alt,graph):
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{B}{url}"><link rel="icon" href="/logo.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="Brandschutzkonzepte Rhein-Neckar"><meta property="og:title" content="{e(titel)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{B}{url}"><meta property="og:image" content="{B}{bild}"><meta property="og:image:alt" content="{e(alt)}"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/ratgeber/ratgeber.css?v=4"><link rel="stylesheet" href="/branchen/branchen.css?v=2">
+<link rel="stylesheet" href="/ratgeber/ratgeber.css?v=5"><link rel="stylesheet" href="/branchen/branchen.css?v=2">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":[ORG]+graph},ensure_ascii=False,separators=(',',':'))}</script>
 </head><body>
 <a class="sk" href="#main">Zum Inhalt springen</a>
