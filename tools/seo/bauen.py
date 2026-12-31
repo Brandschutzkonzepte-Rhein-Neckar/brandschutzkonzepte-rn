@@ -37,7 +37,7 @@ for f in [s for s in seiten if s!='index.html']+['404.html']:
     for z in('/branchen','/rechner','/ratgeber'):
         if u==z or u.startswith(z+'/'):k=k.replace(f'<a href="{z}">',f'<a href="{z}" aria-current="{"page" if u==z else "true"}">',1)
     t=re.sub(r'<!--kopf-->.*?<!--/kopf-->|<header>.*?</header>',lambda m:'<!--kopf-->'+k+'<!--/kopf-->',t,count=1,flags=re.S);assert '<!--kopf-->' in t,f
-    if '/kopf.css' not in t:t=t.replace('</head>','<link rel="stylesheet" href="/kopf.css?v=2"><script src="/kopf.js?v=1" defer></script></head>',1)
+    if '/kopf.css' not in t:t=t.replace('</head>','<link rel="stylesheet" href="/kopf.css?v=3"><script src="/kopf.js?v=1" defer></script></head>',1)
     schreib(f,t)
 # Vorschaubilder 1200x630 als JPG, weil nicht jeder Dienst WebP anzeigt
 STD={'index.html':'/img/plaene-warm.webp','rechner.html':'/ratgeber/img/flucht-und-rettungsplan-zeichnung.webp','impressum.html':'/img/plaene-warm.webp','datenschutz.html':'/img/plaene-warm.webp'}
