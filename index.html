@@ -668,7 +668,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 
 /* Smartphone: Porträt über dem Text */
 @media(max-width:600px){.ex2{grid-template-columns:minmax(0,1fr)}.ex2-img{justify-self:stretch;max-width:none;aspect-ratio:1/1}.ex2-img img{object-position:50% 12%}.ex2-tx{max-width:none}}
-</style><noscript><style>.rv,.split,.split .w{opacity:1!important;transform:none!important}</style></noscript></head>
+</style><link rel="stylesheet" href="/anhang.css?v=1"><noscript><style>.rv,.split,.split .w{opacity:1!important;transform:none!important}</style></noscript></head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header id="hd"><div class="in">
@@ -819,10 +819,11 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
   <div class="fld full"><span class="lb" id="l-svc">Gewünschte Leistungen <i>*</i></span><div class="svc" id="svc" role="group" aria-labelledby="l-svc" aria-describedby="e-svc"></div><span class="err" id="e-svc"></span></div>
   <div id="dyn" class="full" style="display:contents"></div>
   <div class="fld full"><label for="f-msg">Projektbeschreibung</label><textarea id="f-msg" name="msg" placeholder="Objekt, Ort, Zeitrahmen, Besonderheiten …"></textarea></div>
+  <div class="fld full"><span class="lb">Unterlagen anhängen <span>(optional)</span></span><div id="f-anh"></div></div>
   <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" name="web" tabindex="-1" autocomplete="off"></div>
   <div class="fld full"><label class="chk"><input type="checkbox" id="f-ds" aria-describedby="e-ds"> <span>Ich habe die <a href="/datenschutz" target="_blank" id="dslink">Datenschutzhinweise</a> zur Kenntnis genommen. Meine Angaben werden zur Bearbeitung der Anfrage verwendet. <i style="color:var(--or);font-style:normal">*</i></span></label><span class="err" id="e-ds"></span></div>
   <p class="full fmerr" id="fmErr" role="alert" hidden></p>
-  <div class="full sub"><button class="btn o" type="submit">Projekt unverbindlich anfragen <svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button><small>Ihre Anfrage geht direkt per E-Mail an unser Team. Grundrisse oder Dokumente können Sie uns anschließend per E-Mail senden.</small></div>
+  <div class="full sub"><button class="btn o" type="submit">Projekt unverbindlich anfragen <svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button><small>Ihre Anfrage geht direkt an unser Team. Dateien werden verschlüsselt übertragen und geschützt gespeichert.</small></div>
  </form>
 </div>
 </section>
@@ -840,6 +841,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 
+<script src="/anhang.js?v=1"></script>
 <script>
 /* ===== Unternehmensdaten – nur bestätigte Angaben eintragen. Leere Felder werden auf der Seite nicht angezeigt. ===== */
 const CONFIG={
@@ -1233,6 +1235,7 @@ function prefill(svcs,finder,art){
  [...$('dyn').children].forEach(c=>c.remove());syncSvc();
  $('kontakt').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('f-name').focus({preventScroll:true}),RM?0:600);
 }
+const ANH=Anhang($('f-anh'));
 function submit(e){
  e.preventDefault();
  const v=id=>$(id).value.trim(),errs=[];
@@ -1249,19 +1252,19 @@ function submit(e){
  L.push('','Gewünschte Leistungen:',...[...SEL].map(s=>'– '+SV[s]));
  $('dyn').querySelectorAll('.dyn').forEach(g=>{const d=DYN[g.dataset.g],rows=d.f.map(([l,n])=>DV[n]?`${l}: ${DV[n]}`:'').filter(Boolean);if(rows.length)L.push('',d.t+':',...rows)});
  if(FROM)L.push('','Angaben aus dem Brandschutzfinder:',`Gebäudeart: ${FROM.a.art}`,`Anlass: ${FROM.a.anlass}`,`Größe: ${FROM.a.groesse}`,`Geschosse: ${FROM.a.geschosse}`,`Vorhandene Unterlagen: ${FROM.a.unterlagen.join(', ')}`,`Vorgeschlagen: ${FROM.r.map(x=>SV[x.s]).join(', ')}`);
- if(v('f-msg'))L.push('','Projektbeschreibung:',v('f-msg'));
- const t=L.join('\n');
+ const msg=v('f-msg');
  if(submit.busy)return;
  const btn=$('fm').querySelector('button[type=submit]'),bt=btn.innerHTML,vn=v('f-name');submit.busy=1;btn.disabled=true;btn.textContent='Wird gesendet …';$('fmErr').hidden=true;
- const body=JSON.stringify({name:v('f-name'),email:v('f-mail'),firma:v('f-firma'),telefon:v('f-tel'),leistung:[...SEL].map(s=>SV[s]).join(', '),quelle:FROM?'Webseite · Brandschutzfinder':'Webseite',text:t,web:$('f-web').value});
- fetch('/api/anfrage',{method:'POST',headers:{'Content-Type':'application/json'},body})
- .then(r=>{if(!r.ok)throw r;danke(vn);$('fm').reset();SEL.clear();$('svc').querySelectorAll('.sc2').forEach(b=>b.setAttribute('aria-pressed','false'));$('dyn').innerHTML='';FROM=null;$('fromf').hidden=true;Object.keys(DV).forEach(k=>delete DV[k])})
- .catch(x=>{if(x&&x.status===400){$('e-mail').textContent='Bitte prüfen Sie Ihre E-Mail-Adresse, z. B. name@firma.de.';$('f-mail').setAttribute('aria-invalid','true');$('f-mail').focus();return}
+ const mk=anh=>{const t=[...L,...(anh?['',anh]:[]),...(msg?['','Projektbeschreibung:',msg]:[])].join('\n');return JSON.stringify({name:v('f-name'),email:v('f-mail'),firma:v('f-firma'),telefon:v('f-tel'),leistung:[...SEL].map(s=>SV[s]).join(', '),quelle:FROM?'Webseite · Brandschutzfinder':'Webseite',text:t,web:$('f-web').value})};
+ if(ANH.anzahl)btn.textContent='Dateien werden hochgeladen …';
+ ANH.senden().then(a=>{btn.textContent='Wird gesendet …';return fetch('/api/anfrage',{method:'POST',headers:{'Content-Type':'application/json'},body:mk(a)})})
+ .then(r=>{if(!r.ok)throw r;danke(vn);$('fm').reset();ANH.leeren();SEL.clear();$('svc').querySelectorAll('.sc2').forEach(b=>b.setAttribute('aria-pressed','false'));$('dyn').innerHTML='';FROM=null;$('fromf').hidden=true;Object.keys(DV).forEach(k=>delete DV[k])})
+ .catch(x=>{if(x&&x.anhang){$('f-anh').scrollIntoView({block:'center'});return}if(x&&x.status===400){$('e-mail').textContent='Bitte prüfen Sie Ihre E-Mail-Adresse, z. B. name@firma.de.';$('f-mail').setAttribute('aria-invalid','true');$('f-mail').focus();return}
   const el=$('fmErr');el.innerHTML=`<b>Ihre Anfrage konnte gerade nicht gesendet werden.</b> Ihre Angaben sind noch da. Bitte versuchen Sie es noch einmal${CONFIG.email?` oder schreiben Sie uns an <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`:''}.`;el.hidden=false;el.scrollIntoView({block:'nearest'})})
  .finally(()=>{submit.busy=0;btn.disabled=false;btn.innerHTML=bt});
 }
 function danke(name){
- const d=$('dlg');d.innerHTML=`<div class="danke"><button class="rb" data-x aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="dok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3 id="dlgt">Vielen Dank, ${esc(name)}!</h3><p><b>Ihre Anfrage ist bei uns eingegangen.</b> Wir melden uns so bald wie möglich bei Ihnen.</p>${CONFIG.email?`<p>Grundrisse oder andere Unterlagen können Sie gern an <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a> senden.</p>`:''}<button class="btn k" data-x>Schließen</button></div>`;
+ const d=$('dlg');d.innerHTML=`<div class="danke"><button class="rb" data-x aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="dok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3 id="dlgt">Vielen Dank, ${esc(name)}!</h3><p><b>Ihre Anfrage ist bei uns eingegangen.</b> Wir melden uns so bald wie möglich bei Ihnen.</p>${CONFIG.email?`<p>Weitere Unterlagen können Sie gern an <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a> senden.</p>`:''}<button class="btn k" data-x>Schließen</button></div>`;
  d.showModal();d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>d.close());
 }
 

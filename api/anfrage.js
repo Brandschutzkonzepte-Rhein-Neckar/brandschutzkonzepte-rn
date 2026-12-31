@@ -31,7 +31,8 @@ export default async function handler(req, res) {
       secure: process.env.SMTP_SECURE !== 'false', auth: { user: process.env.SMTP_USER || TO, pass: process.env.SMTP_PASS },
       connectionTimeout: 8000, socketTimeout: 8000
     });
-    await t.sendMail({ from: { name: 'Webseite Brandschutzkonzepte', address: TO }, to: TO, replyTo: { name, address: mail }, subject: b.typ === 'partner' ? `Partneranfrage: ${line(b.firma, 200) || name}` : `Projektanfrage: ${name}`, text });
+    await t.sendMail({ from: { name: 'Webseite Brandschutzkonzepte', address: TO }, to: TO, replyTo: { name, address: mail }, subject: b.typ === 'partner' ? `Partneranfrage: ${line(b.firma, 200) || name}` : `Projektanfrage: ${name}`
+      , text: text + (/^Ablage: webseite\//m.test(text) ? '\n\nDie Dateien öffnen Sie im Dashboard bei dieser Anfrage: https://brandschutzkonzepte-rn.de/dashboard' : '') });
     await saved;
     return res.status(200).json({ ok: true });
   } catch (e) { console.error('Mailversand fehlgeschlagen', e.code || e.message); if (await saved) return res.status(200).json({ ok: true }); return res.status(502).json({ error: 'send' }); }
