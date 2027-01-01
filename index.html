@@ -668,7 +668,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 
 /* Smartphone: Porträt über dem Text */
 @media(max-width:600px){.ex2{grid-template-columns:minmax(0,1fr)}.ex2-img{justify-self:stretch;max-width:none;aspect-ratio:1/1}.ex2-img img{object-position:50% 12%}.ex2-tx{max-width:none}}
-</style><link rel="stylesheet" href="/anhang.css?v=1"><noscript><style>.rv,.split,.split .w{opacity:1!important;transform:none!important}</style></noscript></head>
+</style><link rel="stylesheet" href="/anhang.css?v=1"><link rel="stylesheet" href="/plan-mobil.css?v=1"><noscript><style>.rv,.split,.split .w{opacity:1!important;transform:none!important}</style></noscript></head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header id="hd"><div class="in">
@@ -747,7 +747,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 
 <!-- Schutzebenen -->
 <section class="sec in" id="schutzebenen" aria-labelledby="h-s">
-<div class="sh"><div><span class="tagp">Interaktiv</span><h2 id="h-s" class="split">So sieht Brandschutz in der <em class="kw">Praxis</em> aus.</h2></div><p class="rv">Vom Flucht- und Rettungsplan bis zur Brandschutzordnung: Wählen Sie eine Planart, blenden Sie Ebenen ein, zoomen Sie und tippen Sie die Markierungen an.</p></div>
+<div class="sh"><div><span class="tagp">Interaktiv</span><h2 id="h-s" class="split">So sieht Brandschutz in der <em class="kw">Praxis</em> aus.</h2></div><p class="rv">Vom Flucht- und Rettungsplan bis zur Brandschutzordnung: Wählen Sie eine Planart, blenden Sie Ebenen ein und tippen Sie die Markierungen an.</p></div>
 <div class="ptabs rv" role="tablist" aria-label="Planarten" id="ptabs"></div>
 <p class="pinfo rv" id="pinfo" aria-live="polite"></p>
 <div class="sz rv">
@@ -841,7 +841,7 @@ header.ondark:not(.sc) .btn.k{background:transparent;border-color:var(--or);colo
 
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 
-<script src="/anhang.js?v=1"></script>
+<script src="/anhang.js?v=1"></script><script src="/plan-mobil.js?v=1"></script>
 <script>
 /* ===== Unternehmensdaten – nur bestätigte Angaben eintragen. Leere Felder werden auf der Seite nicht angezeigt. ===== */
 const CONFIG={
@@ -1075,15 +1075,17 @@ function selPlan(i){
  hideTip();const pl=$('plan');pl.classList.add('swp');
  setTimeout(()=>{pl.querySelector('.psc').remove();$('tg').querySelectorAll('.sw').forEach(b=>b.remove());renderPlan();setInfo();if(window.zReset)zReset();pl.classList.remove('swp')},180);
 }
+const PMQ=matchMedia('(max-width:640px)');
 function renderPlan(){
- $('plan').insertAdjacentHTML('afterbegin','<div class="psc">'+PLANS[PCUR].svg()+'</div>');
+ const pm=PMQ.matches?PLANM[PLANS[PCUR].id]():null;document.querySelector('.pmx')?.remove();
+ $('plan').insertAdjacentHTML('afterbegin',pm?'<div class="psc pm">'+pm[0]+'</div>':'<div class="psc">'+PLANS[PCUR].svg()+'</div>');
+ if(pm){if(pm[1])$('tg').insertAdjacentHTML('afterend','<div class="pmx">'+pm[1]+'</div>');$('plan').querySelector('[data-blatt]').onclick=e=>{e.stopPropagation();hideTip();blattAuf(PLANS[PCUR].t,PLANS[PCUR].svg(),e.currentTarget)}}
  const tg=$('tg'),h=tg.querySelector('h3');
  h.insertAdjacentHTML('afterend',LY.map(l=>`<button class="sw" data-l="${l.id}" aria-pressed="${ON[l.id]}"><span class="sy" aria-hidden="true">${l.sy}</span>${l.t}<span class="t" aria-hidden="true"></span></button>`).join(''));
  tg.querySelectorAll('.sw').forEach(b=>b.onclick=()=>setLy(b.dataset.l,!ON[b.dataset.l]));
  $('allon').onclick=()=>LY.forEach(l=>setLy(l.id,true));
  $('reset').onclick=()=>{LY.forEach(l=>setLy(l.id,PLANS[PCUR].def.includes(l.id)));hideTip()};
- const svg=$('plan').querySelector('svg');
- svg.querySelectorAll('.hs').forEach(g=>{const show=()=>showTip(+g.dataset.h,g);g.onclick=e=>{e.stopPropagation();g.classList.contains('on')?hideTip():show()};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}if(e.key==='Escape')hideTip()};g.onmouseenter=show;g.onmouseleave=hideTip;g.onblur=hideTip});
+ $('plan').querySelector('.psc').querySelectorAll('.hs').forEach(g=>{const show=()=>showTip(+g.dataset.h,g);g.onclick=e=>{e.stopPropagation();g.classList.contains('on')?hideTip():show()};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}if(e.key==='Escape')hideTip()};if(matchMedia('(hover:hover)').matches){g.onmouseenter=show;g.onmouseleave=hideTip}g.onblur=hideTip});
  $('plan').onclick=hideTip;$('plan').querySelector('.psc').addEventListener('scroll',()=>{const g=$('plan').querySelector('.hs.on');if(g)showTip(+g.dataset.h,g)},{passive:true});
 }
 function setLy(id,v){ON[id]=v;$('tg').querySelector(`.sw[data-l="${id}"]`).setAttribute('aria-pressed',v);$('plan').querySelectorAll(`[data-l="${id}"]`).forEach(g=>{g.classList.toggle('off',!v);if(g.classList.contains('hs'))g.tabIndex=v?0:-1});if(!v)hideTip()}
@@ -1315,7 +1317,7 @@ function initZoom(){$('tg').querySelector('.acts').prepend($('plan').querySelect
 function initHeroSteps(){if(!$('hsteps'))return;const li=[...$('hsteps').children];let i=1;const set=()=>li.forEach((l,j)=>{l.className=j<i?'done':j===i?'cur':''});set();if(!RM)setInterval(()=>{i=(i+1)%(li.length+1);set()},2200)}
 function initAsk(){if(!$('ask'))return;const f=$('ask');let anl='';f.querySelectorAll('.ac').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';f.querySelectorAll('.ac').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',on);anl=on?b.textContent:''});
  f.onsubmit=e=>{e.preventDefault();const t=$('askt').value.trim();if(anl){DV.anlass=anl;}const msg=[anl?'Anlass: '+anl:'',t].filter(Boolean).join('\n');if(msg)$('f-msg').value=msg;const map={Neubau:['k','fb'],Umbau:['k','fb'],'Bestehendes Gebäude':['g','gb'],Brandschau:['bs','g']};prefill(map[anl]||[])}}
-document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+planSVG().match(/<defs>[\s\S]*?<\/defs>/)[0]+'</svg>');renderLC();renderTabs();renderPlan();setInfo();renderFinder();renderBento();renderExpert();renderPr();renderFaq();renderForm();renderContact();initNav();initReveal();initZoom();initHeroSteps();
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+planSVG().match(/<defs>[\s\S]*?<\/defs>/)[0]+'</svg>');renderLC();renderTabs();renderPlan();PMQ.addEventListener('change',()=>{hideTip();$('plan').querySelector('.psc').remove();$('tg').querySelectorAll('.sw').forEach(b=>b.remove());renderPlan();window.zReset&&zReset()});setInfo();renderFinder();renderBento();renderExpert();renderPr();renderFaq();renderForm();renderContact();initNav();initReveal();initZoom();initHeroSteps();
 /* Aufruf von einer Branchenseite: passende Leistungen vorauswählen */
 {const q=new URLSearchParams(location.search).get('branche');if(q){const b=BR.find(x=>x.sl===q);if(b||q==='architekten-bauherren'){history.replaceState(null,'','/#kontakt');addEventListener('load',()=>b?prefill(b.sv,null,b.fa):prefill(['k','fb','g']))}}}
 
